@@ -1,24 +1,37 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { DownloadProvider } from '@/contexts/DownloadContext';
+import { Stack } from "expo-router";
+import { useState } from 'react';
+import AnimatedSplashScreen from '../components/layout/AnimatedSplashScreen';
+import "./globals.css";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [showCustomSplash, setShowCustomSplash] = useState(true);
+
+  const handleAnimationFinish = () => {
+    setShowCustomSplash(false);
+  };
+
+  if (showCustomSplash) {
+    return (
+      <AnimatedSplashScreen onAnimationFinish={handleAnimationFinish} />
+    );
+  }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <DownloadProvider>
+      {/* <StatusBar hidden={true} /> */}
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        <Stack.Screen name="media/movies/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="auth/user" options={{ headerShown: false }} />
+        <Stack.Screen name="media/profiles/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="media/player/offline/[filePath]" options={{ headerShown: false }} />
+        <Stack.Screen name="features/other/see-all" options={{ headerShown: false }} />
+        <Stack.Screen name="media/series/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="features/other/upcoming-series" options={{ headerShown: false }} />
+        <Stack.Screen name="features/other/genre" options={{ headerShown: false }} />
+        <Stack.Screen name="features/other/whislist" options={{ headerShown: false }} />
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    </DownloadProvider>
   );
 }

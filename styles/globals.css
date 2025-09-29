@@ -1,0 +1,90 @@
+/* Global CSS styles based on Tailwind configuration */
+
+/* CSS Custom Properties (Variables) for colors */
+:root {
+  --color-dark: #1F1D2B;
+  --color-soft: #252836;
+  --color-blue-accent: #12CDD9;
+  --color-green: #22B07D;
+  --color-orange: #FF8700;
+  --color-red: #FB4141;
+  --color-black: #171725;
+  --color-dark-gray: #696974;
+  --color-grey: #92929D;
+  --color-white-grey: #EBEBEF;
+  --color-white: #fff;
+  --color-line-dark: #EAEAEA;
+}
+
+/* Font size variables */
+:root {
+  --font-size-h1: 28px;
+  --font-size-h2: 24px;
+  --font-size-h3: 18px;
+  --font-size-h4: 16px;
+  --font-size-h5: 14px;
+  --font-size-h6: 12px;
+  --font-size-h7: 10px;
+  --font-size-body: 12px;
+}
+
+/* Font family variables */
+:root {
+  --font-family-sans: 'Poppins', ui-sans-serif, system-ui;
+  --font-family-heading: 'Open Sans', sans-serif;
+  --font-family-mono: 'Fira Code', monospace;
+}
+
+/* Global styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  background-color: var(--color-dark);
+  color: var(--color-white);
+  margin: 0;
+  padding: 0;
+}
+
+/* Utility classes for colors */
+.bg-dark { background-color: var(--color-dark); }
+.bg-soft { background-color: var(--color-soft); }
+.bg-blue-accent { background-color: var(--color-blue-accent); }
+.bg-green { background-color: var(--color-green); }
+.bg-orange { background-color: var(--color-orange); }
+.bg-red { background-color: var(--color-red); }
+.bg-black { background-color: var(--color-black); }
+.bg-dark-gray { background-color: var(--color-dark-gray); }
+.bg-grey { background-color: var(--color-grey); }
+.bg-white-grey { background-color: var(--color-white-grey); }
+.bg-white { background-color: var(--color-white); }
+.bg-line-dark { background-color: var(--color-line-dark); }
+
+.text-dark { color: var(--color-dark); }
+.text-soft { color: var(--color-soft); }
+.text-blue-accent { color: var(--color-blue-accent); }
+.text-green { color: var(--color-green); }
+.text-orange { color: var(--color-orange); }
+.text-red { color: var(--color-red); }
+.text-black { color: var(--color-black); }
+.text-dark-gray { color: var(--color-dark-gray); }
+.text-grey { color: var(--color-grey); }
+.text-white-grey { color: var(--color-white-grey); }
+.text-white { color: var(--color-white); }
+.text-line-dark { color: var(--color-line-dark); }
+
+/* Typography utility classes */
+.text-h1 { font-size: var(--font-size-h1); }
+.text-h2 { font-size: var(--font-size-h2); }
+.text-h3 { font-size: var(--font-size-h3); }
+.text-h4 { font-size: var(--font-size-h4); }
+.text-h5 { font-size: var(--font-size-h5); }
+.text-h6 { font-size: var(--font-size-h6); }
+.text-h7 { font-size: var(--font-size-h7); }
+.text-body { font-size: var(--font-size-body); }
+
+.font-sans { font-family: var(--font-family-sans); }
+.font-heading { font-family: var(--font-family-heading); }
+.font-mono { font-family: var(--font-family-mono); }
