@@ -1,5 +1,8 @@
+// search.jsx
+
+import { Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import MoviesList from "../../components/business/media/MoviesList";
 import FeaturedMovieCard from "../../components/ui/cards/FeaturedMovieCard";
 import SearchResultCard from "../../components/ui/cards/SearchResultCard";
@@ -112,11 +115,11 @@ export default function Search() {
 
   return (
     <>
-      <View className="flex justify-start min-h-full pt-10 pb-32 px-4 bg-dark h-full">
+      <View style={styles.container}>
         <ScrollView
-          className="flex-1 px-0"
+          style={styles.scrollView}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ minHeight: "100%", paddingBottom: 10 }}
+          contentContainerStyle={styles.scrollViewContent}
         >
           <SearchBar
             ref={searchInputRef}
@@ -128,17 +131,17 @@ export default function Search() {
 
           {/* Search Results */}
           {hasSearched ? (
-            <View className="mt-6">
+            <View style={styles.resultsContainer}>
               {searching ? (
-                <View className="flex-1 justify-center items-center py-20">
-                  <ActivityIndicator size="large" color="#12CDD9" />
-                  <Text className="text-grey mt-4">Searching...</Text>
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color={Colors.blue_accent} />
+                  <Text style={styles.loadingText}>Searching...</Text>
                 </View>
               ) : (
                 <>
                   {searchResults.length > 0 ? (
                     <>
-                      <Text className="text-white text-xl font-bold">
+                      <Text style={styles.resultsTitle}>
                         Search Results ({searchResults.length})
                       </Text>
                       {searchResults.map((item) => (
@@ -154,11 +157,11 @@ export default function Search() {
                     </>
                   ) : (
                     <>
-                      <View className="flex-1 justify-center items-center py-20">
-                        <Text className="text-grey text-lg">
+                      <View style={styles.noResultsContainer}>
+                        <Text style={styles.noResultsTitle}>
                           No results found
                         </Text>
-                        <Text className="text-grey text-sm mt-2 text-center">
+                        <Text style={styles.noResultsSubtitle}>
                           Try searching with different keywords
                         </Text>
                       </View>
@@ -178,9 +181,9 @@ export default function Search() {
             /* Default Content */
             <>
               {loading ? (
-                <View className="flex-1 justify-center items-center py-20">
-                  <ActivityIndicator size="large" color="#12CDD9" />
-                  <Text className="text-grey mt-4">Loading...</Text>
+                <View style={styles.loadingContainer}>
+                  <ActivityIndicator size="large" color={Colors.blue_accent} />
+                  <Text style={styles.loadingText}>Loading...</Text>
                 </View>
               ) : (
                 <>
@@ -203,10 +206,65 @@ export default function Search() {
                   )}
                 </>
               )}
-            </>
+            </>  
           )}
         </ScrollView>
       </View>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    minHeight: '100%',
+    paddingTop: 40, // pt-10 equivalent
+    paddingBottom: 128, // pb-32 equivalent
+    paddingHorizontal: Spacing.lg, // px-4
+    backgroundColor: Colors.dark,
+    height: '100%',
+  },
+  scrollView: {
+    flex: 1,
+    paddingHorizontal: 0, // px-0
+  },
+  scrollViewContent: {
+    minHeight: '100%',
+    paddingBottom: 10,
+  },
+  resultsContainer: {
+    marginTop: Spacing.xxl, // mt-6
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 80, // py-20 equivalent
+  },
+  loadingText: {
+    color: Colors.grey,
+    marginTop: Spacing.lg, // mt-4
+  },
+  resultsTitle: {
+    color: Colors.white,
+    fontSize: FontSizes.h2, // text-xl equivalent
+    fontWeight: 'bold',
+  },
+  noResultsContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 80, // py-20 equivalent
+  },
+  noResultsTitle: {
+    color: Colors.grey,
+    fontSize: FontSizes.h3, // text-lg equivalent
+  },
+  noResultsSubtitle: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm equivalent
+    marginTop: Spacing.sm, // mt-2
+    textAlign: 'center',  
+  },
+});

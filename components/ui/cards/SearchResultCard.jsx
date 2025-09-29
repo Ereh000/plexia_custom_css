@@ -1,8 +1,11 @@
+// SearchResultCard.jsx
+
 import { Icons } from "@/constants/icons";
+import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
 import { formatRuntime, getJellyfinImageUrl } from "@/utils/api/searchJellyfin";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const SearchResultCard = ({ item }) => {
   const router = useRouter();
@@ -24,76 +27,175 @@ const SearchResultCard = ({ item }) => {
   
   return (
     <TouchableOpacity onPress={handlePress}>
-      <View className="relative flex-row gap-[18px] items-center mt-4">
+      <View style={styles.container}>
         {/* Movie/Series Poster */}
-        <View className="relative rounded-xl overflow-hidden">
+        <View style={styles.posterContainer}>
           <Image
             source={{
               uri: imageUrl || "https://via.placeholder.com/300x450/333/fff?text=No+Image",
             }}
-            className="w-32 h-auto rounded-xl"
+            style={styles.posterImage}
             resizeMode="cover"
-            style={{ aspectRatio: 2 / 2.8 }}
           />
 
           {/* Gradient Overlay */}
           <LinearGradient
             colors={["transparent", "rgba(0,0,0,0.2)", "rgba(0,0,0,0.7)"]}
-            className="absolute bottom-0 left-0 right-0 h-32"
+            style={styles.gradientOverlay}
           />
         </View>
 
         {/* Content Details */}
-        <View className="flex-1 gap-2">
+        <View style={styles.detailsContainer}>
           {/* Premium Badge */}
-          <View className="bg-orange flex-row justify-center px-[4px] py-[3px] max-w-[70px] rounded-md">
-            <Text className="text-[11px] text-white">Premium</Text>
+          <View style={styles.premiumBadge}>
+            <Text style={styles.premiumText}>Premium</Text>
           </View>
           
-          <Text className="text-white text-xl my-1 font-bold" numberOfLines={2}>
+          <Text style={styles.title} numberOfLines={2}>
             {item.Name || "Unknown Title"}
           </Text>
           
           {item.ProductionYear && (
-            <View className="flex-row items-center gap-[5px]">
-              <Image source={Icons.calendar} className="w-4 h-4 text-grey" />
-              <Text className="text-grey text-sm" style={{ lineHeight: 16 }}>
+            <View style={styles.metaRow}>
+              <Image 
+                source={Icons.calendar} 
+                style={styles.metaIcon}
+                tintColor={Colors.grey}
+              />
+              <Text style={styles.metaText}>
                 {item.ProductionYear}
               </Text>
             </View>
           )}
 
-          <View className="flex-row gap-[5px] items-center">
+          <View style={styles.metaRow}>
             {runtime && (
               <>
-                <Image source={Icons.clock} className="w-4 h-4 color-grey" />
-                <Text className="text-grey text-sm">{runtime} Minutes</Text>
+                <Image 
+                  source={Icons.clock} 
+                  style={styles.metaIcon}
+                  tintColor={Colors.grey}
+                />
+                <Text style={styles.metaText}>{runtime} Minutes</Text>
               </>
             )}
             {item.OfficialRating && (
-              <Text
-                className="text-sm px-[6px] py-[2px] text-blue_accent border-blue_accent ml-[6px]"
-                style={{ borderWidth: 1, borderRadius: 3 }}
-              >
+              <Text style={styles.ratingBadge}>
                 {item.OfficialRating}
               </Text>
             )}
           </View>
 
-          <View className="flex-row gap-[5px] items-center">
-            <Image source={Icons.film} className="w-4 h-4 text-yellow-500" />
+          <View style={styles.metaRow}>
+            <Image 
+              source={Icons.film} 
+              style={styles.metaIcon}
+              tintColor={Colors.orange}
+            />
             {genres && (
               <>
-                <Text className="text-grey text-sm font-bold">{genres}</Text>
-                <View className="w-[1px] h-[80%] bg-grey mx-1 rounded-full" />
+                <Text style={styles.genreText}>{genres}</Text>
+                <View style={styles.separator} />
               </>
             )}
-            <Text className="text-grey text-sm">{itemType}</Text>
+            <Text style={styles.typeText}>{itemType}</Text>
           </View>
         </View>
       </View>
     </TouchableOpacity>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    flexDirection: 'row',
+    gap: 18, // gap-[18px]
+    alignItems: 'center',
+    marginTop: Spacing.lg, // mt-4
+  },
+  posterContainer: {
+    position: 'relative',
+    borderRadius: BorderRadius.xl,
+    overflow: 'hidden',
+  },
+  posterImage: {
+    width: 128, // w-32
+    height: 'auto',
+    borderRadius: BorderRadius.xl,
+    aspectRatio: 2 / 2.8,
+  },
+  gradientOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 128, // h-32
+  },
+  detailsContainer: {
+    flex: 1,
+    gap: Spacing.sm, // gap-2
+  },
+  premiumBadge: {
+    backgroundColor: Colors.orange,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    paddingHorizontal: 4, // px-[4px]
+    paddingVertical: 3, // py-[3px]
+    maxWidth: 70, // max-w-[70px]
+    borderRadius: BorderRadius.md,
+  },
+  premiumText: {
+    fontSize: 11, // text-[11px]
+    color: Colors.white,
+  },
+  title: {
+    color: Colors.white,
+    fontSize: FontSizes.h2, // text-xl
+    marginVertical: Spacing.xs, // my-1
+    fontWeight: 'bold',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5, // gap-[5px]
+  },
+  metaIcon: {
+    width: Spacing.lg, // w-4 h-4
+    height: Spacing.lg,
+  },
+  metaText: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+    lineHeight: 16,
+  },
+  ratingBadge: {
+    fontSize: FontSizes.h5, // text-sm
+    paddingHorizontal: 6, // px-[6px]
+    paddingVertical: 2, // py-[2px]
+    color: Colors.blue_accent,
+    borderColor: Colors.blue_accent,
+    marginLeft: 6, // ml-[6px]
+    borderWidth: 1,
+    borderRadius: 3,
+  },
+  genreText: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+    fontWeight: 'bold',
+  },
+  separator: {
+    width: 1, // w-[1px]
+    height: '80%', // h-[80%]
+    backgroundColor: Colors.grey,
+    marginHorizontal: Spacing.xs, // mx-1
+    borderRadius: BorderRadius.full,
+  },
+  typeText: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+  },
+});
 
 export default SearchResultCard;

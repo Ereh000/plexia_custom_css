@@ -1,7 +1,10 @@
+// DownloadCard.jsx
+
 import { Icons } from '@/constants/icons';
+import { BorderRadius, Colors, FontSizes, Spacing } from '@/constants/theme';
 import { useDownloads } from '@/contexts/DownloadContext';
 import { router } from 'expo-router';
-import { Alert, Image, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const DownloadCard = ({ item }) => {
     const { pauseDownload, resumeDownload, cancelDownload, removeDownload, DOWNLOAD_STATES } = useDownloads();
@@ -81,66 +84,69 @@ const DownloadCard = ({ item }) => {
     const getStatusColor = () => {
         switch (item.status) {
             case DOWNLOAD_STATES.DOWNLOADING:
-                return 'text-blue_accent';
+                return styles.statusBlue;
             case DOWNLOAD_STATES.COMPLETED:
-                return 'text-blue_accent';
+                return styles.statusBlue;
             case DOWNLOAD_STATES.FAILED:
-                return 'text-red-500';
+                return styles.statusRed;
             case DOWNLOAD_STATES.PAUSED:
-                return 'text-yellow-500';
+                return styles.statusYellow;
             default:
-                return 'text-grey';
+                return styles.statusGrey;
         }
     };
+
     const CardContent = () => (
         <>
             <View>
                 <Image 
                     source={{ uri: item.image || 'https://via.placeholder.com/300x450' }} 
-                    className="w-auto h-[80px] rounded-xl" 
-                    style={{ aspectRatio: 2 / 2 }} 
+                    style={styles.thumbnailImage}
                 />
             </View>
-            <View className="flex-1">
-                <View className="flex-row justify-between items-start mb-3">
-                    <View className="flex-1">
-                        {/* <Text className="text-grey text-sm mb-1">{item.category}</Text> */}
-                        <Text className="text-white text-lg font-semibold">{item.title}</Text>
+            <View style={styles.contentContainer}>
+                <View style={styles.headerRow}>
+                    <View style={styles.titleContainer}>
+                        <Text style={styles.titleText}>{item.title}</Text>
                         {isCompleted && (
-                            <Text className="text-blue_accent text-xs mt-1">Tap to play</Text>
+                            <Text style={styles.playHintText}>Tap to play</Text>
                         )}
                     </View>
-                    <View className="flex-row gap-2">
+                    <View style={styles.actionButtons}>
                         {(isDownloading || isPaused) && (
                             <TouchableOpacity onPress={handlePauseResume}>
                                 <Image 
                                     source={isDownloading ? Icons.pause : Icons.PlayButton} 
-                                    className="w-6 h-6 tint-white" 
+                                    style={styles.actionIcon}
+                                    tintColor={Colors.white}
                                 />
                             </TouchableOpacity>
                         )}
                         <TouchableOpacity onPress={handleCancel}>
-                            <Image source={Icons.remove} className="w-6 h-6 tint-red-500" />
+                            <Image 
+                                source={Icons.remove} 
+                                style={styles.actionIcon}
+                                tintColor={Colors.red}
+                            />
                         </TouchableOpacity>
                     </View>
                 </View>
 
                 {/* Progress bar - show for downloading, paused, and completed */}
                 {(isDownloading || isPaused || isCompleted) && (
-                    <View className="h-1 bg-gray-700 rounded-full mb-2">
+                    <View style={styles.progressBarContainer}>
                         <View
-                            className="h-1 bg-blue_accent rounded-full"
-                            style={{ width: `${(item.progress || 0) * 100}%` }}
+                            style={[styles.progressBar, { width: `${(item.progress || 0) * 100}%` }]}
                         />
                     </View>
                 )}
                 
-                <View className="flex-row justify-between items-center">
-                    <Text className="text-grey text-xs">
+                <View style={styles.footerRow}>
+                    <Text style={styles.detailsText}>
                         {item.type || 'Video'} | {item.size || '0 MB'}
                         {(isDownloading || isPaused || isCompleted) && ` | ${Math.round((item.progress || 0) * 100)}%`}
                     </Text>
-                    <Text className={`text-xs ${getStatusColor()}`}>
+                    <Text style={[styles.statusText, getStatusColor()]}>
                         {getStatusText()}
                     </Text>
                 </View>
@@ -149,17 +155,17 @@ const DownloadCard = ({ item }) => {
     );
 
     return (
-        <View className="bg-soft rounded-xl mb-4">
+        <View style={styles.cardContainer}>
             {isCompleted ? (
                 <TouchableOpacity 
                     onPress={handlePlayDownload}
-                    className="flex-row gap-3 items-center p-3"
+                    style={styles.cardContent}
                     activeOpacity={0.7}
                 >
                     <CardContent />
                 </TouchableOpacity>
             ) : (
-                <View className="flex-row gap-3 items-center p-3">
+                <View style={styles.cardContent}>
                     <CardContent />
                 </View>
             )}
@@ -167,4 +173,89 @@ const DownloadCard = ({ item }) => {
     )
 }
 
-export default DownloadCard
+const styles = StyleSheet.create({
+    cardContainer: {
+        backgroundColor: Colors.soft,
+        borderRadius: BorderRadius.xl,
+        marginBottom: Spacing.lg, // mb-4
+    },
+    cardContent: {
+        flexDirection: 'row',
+        gap: Spacing.md, // gap-3
+        alignItems: 'center',
+        padding: Spacing.md, // p-3
+    },
+    thumbnailImage: {
+        width: 'auto',
+        height: 80, // h-[80px]
+        borderRadius: BorderRadius.xl,
+        aspectRatio: 2 / 2,
+    },
+    contentContainer: {
+        flex: 1,
+    },
+    headerRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginBottom: Spacing.md, // mb-3
+    },
+    titleContainer: {
+        flex: 1,
+    },
+    titleText: {
+        color: Colors.white,
+        fontSize: FontSizes.h3, // text-lg equivalent
+        fontWeight: '600', // font-semibold
+    },
+    playHintText: {
+        color: Colors.blue_accent,
+        fontSize: FontSizes.h7, // text-xs
+        marginTop: Spacing.xs, // mt-1
+    },
+    actionButtons: {
+        flexDirection: 'row',
+        gap: Spacing.sm, // gap-2
+    },
+    actionIcon: {
+        width: Spacing.xxl, // w-6 h-6
+        height: Spacing.xxl,
+    },
+    progressBarContainer: {
+        height: 4, // h-1
+        backgroundColor: Colors.dark_gray, // Assuming gray-700 maps to dark_gray
+        borderRadius: BorderRadius.full,
+        marginBottom: Spacing.sm, // mb-2
+    },
+    progressBar: {
+        height: 4, // h-1
+        backgroundColor: Colors.blue_accent,
+        borderRadius: BorderRadius.full,
+    },
+    footerRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    detailsText: {
+        color: Colors.grey,
+        fontSize: FontSizes.h7, // text-xs
+    },
+    statusText: {
+        fontSize: FontSizes.h7, // text-xs
+    },
+    statusBlue: {
+        color: Colors.blue_accent,
+    },
+    statusRed: {
+        color: Colors.red, // Assuming red-500 maps to Colors.red
+    },
+    statusYellow: {
+        color: Colors.orange, // Using orange as closest to yellow-500
+    },
+    statusGrey: {
+        color: Colors.grey,
+    },
+});
+
+export default DownloadCard;

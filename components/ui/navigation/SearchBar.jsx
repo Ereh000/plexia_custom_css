@@ -1,8 +1,10 @@
-import { Icons } from "@/constants/icons";
+// SearchBar.jsx
 
+import { Icons } from "@/constants/icons";
+import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useRouter } from "expo-router";
-import React, { forwardRef, useState } from "react";
-import { Image, TextInput, TouchableOpacity, View } from "react-native";
+import { forwardRef, useState } from "react";
+import { Image, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 
 const SearchBar = forwardRef(({ onSearch, value, onChangeText, editable = true }, ref) => {
   const router = useRouter();
@@ -30,34 +32,67 @@ const SearchBar = forwardRef(({ onSearch, value, onChangeText, editable = true }
   return (
     <TouchableOpacity
       onPress={handlePress}
-      className="flex-row items-center bg-soft rounded-full px-[18px] py-2 w-full"
+      style={styles.searchContainer}
       disabled={editable}
     >
       <Image
         source={Icons.search}
-        className="w-6 h-6 mr-2 color-grey"
+        style={styles.searchIcon}
         resizeMode="contain"
-        tintColor="#fff"
+        tintColor={Colors.white}
       />
       <TextInput
         ref={ref}
-        className="flex-1 text-h6 text-grey"
+        style={styles.textInput}
         placeholder="Search a movie or series.."
-        placeholderTextColor="#ccc"
+        placeholderTextColor={Colors.white_grey}
         underlineColorAndroid="transparent"
         value={value !== undefined ? value : localValue}
         onChangeText={handleTextChange}
         editable={editable}
       />
-      <View className="w-px h-6 bg-gray-600 mx-3 opacity-40" />
+      <View style={styles.divider} />
       <Image
         source={Icons.options}
-        className="w-6 h-6 color-white"
+        style={styles.optionsIcon}
         resizeMode="contain"
-        tintColor="#12CDD9"
+        tintColor={Colors.blue_accent}
       />
     </TouchableOpacity>
   );
+});
+
+const styles = StyleSheet.create({
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.soft,
+    borderRadius: BorderRadius.full,
+    paddingHorizontal: 18, // px-[18px]
+    paddingVertical: Spacing.sm, // py-2
+    width: '100%',
+  },
+  searchIcon: {
+    width: Spacing.xxl, // w-6 h-6
+    height: Spacing.xxl,
+    marginRight: Spacing.sm, // mr-2
+  },
+  textInput: {
+    flex: 1,
+    fontSize: FontSizes.h6,
+    color: Colors.grey,
+  },
+  divider: {
+    width: 1, // w-px
+    height: Spacing.xxl, // h-6
+    backgroundColor: Colors.dark_gray, // Assuming gray-600 maps to dark_gray
+    marginHorizontal: Spacing.md, // mx-3
+    opacity: 0.4,
+  },
+  optionsIcon: {
+    width: Spacing.xxl, // w-6 h-6
+    height: Spacing.xxl,
+  },
 });
 
 export default SearchBar;

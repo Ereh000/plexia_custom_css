@@ -1,3 +1,6 @@
+// see-all.jsx
+
+import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
 import { fetchAllMovies, fetchAllSeries, JELLYFIN_URL } from "@/utils/api/useJellyfin";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -9,6 +12,7 @@ import {
   FlatList,
   Image,
   StatusBar,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -106,43 +110,47 @@ const SeeAllMovies = () => {
         }}
       >
         <TouchableOpacity
-          style={{
-            width: itemWidth,
-            marginBottom: 20,
-            marginRight: index % 2 === 0 ? 16 : 0,
-          }}
+          style={[
+            styles.movieItemContainer,
+            {
+              width: itemWidth,
+              marginRight: index % 2 === 0 ? 16 : 0,
+            }
+          ]}
           onPress={() => handleItemPress(item)}
           activeOpacity={0.8}
         >
-          <View className="bg-card_dark rounded-lg overflow-hidden">
+          <View style={styles.movieCard}>
             <Image
               source={{ uri: imageUrl }}
-              style={{
-                width: "100%",
-                height: itemWidth * 1.5,
-                backgroundColor: "#1a1a1a",
-              }}
+              style={[
+                styles.movieImage,
+                {
+                  width: "100%",
+                  height: itemWidth * 1.5,
+                }
+              ]}
               resizeMode="cover"
             />
-            <View className="p-3">
+            <View style={styles.movieDetails}>
               <Text
-                className="text-white font-semibold text-sm mb-1"
+                style={styles.movieTitle}
                 numberOfLines={2}
               >
                 {item.Name}
               </Text>
-              <Text className="text-grey text-xs mb-2">
+              <Text style={styles.movieYear}>
                 {item.ProductionYear || "Unknown Year"}
               </Text>
               {item.Genres && item.Genres.length > 0 && (
-                <Text className="text-blue_accent text-xs" numberOfLines={1}>
+                <Text style={styles.movieGenres} numberOfLines={1}>
                   {item.Genres.slice(0, 2).join(", ")}
                 </Text>
               )}
               {item.CommunityRating && (
-                <View className="flex-row items-center mt-2">
+                <View style={styles.ratingContainer}>
                   <Ionicons name="star" size={12} color="#FFD700" />
-                  <Text className="text-white text-xs ml-1">
+                  <Text style={styles.ratingText}>
                     {item.CommunityRating.toFixed(1)}
                   </Text>
                 </View>
@@ -159,28 +167,32 @@ const SeeAllMovies = () => {
   };
 
   const renderHeader = () => (
-    <View className="flex-row items-center justify-between mb-6">
-      <View className="flex-row items-center">
+    <View style={styles.headerContainer}>
+      <View style={styles.headerLeft}>
         <TouchableOpacity
           onPress={() => router.back()}
-          className="mr-4 p-2 rounded-full bg-card_dark"
+          style={styles.backButton}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={24} color="white" />
+          <Ionicons name="arrow-back" size={24} color={Colors.white} />
         </TouchableOpacity>
-        <Text className="text-white text-xl font-bold">{decodeURIComponent(title)}</Text>
+        <Text style={styles.headerTitle}>{decodeURIComponent(title)}</Text>
       </View>
-      <Text className="text-grey text-sm">
+      <Text style={styles.itemCount}>
         {content.length} {content.length === 1 ? "item" : "items"}
       </Text>
     </View>
   );
 
   const renderEmptyState = () => (
-    <View className="flex-1 justify-center items-center py-20">
-      <Ionicons name={type === "series" ? "tv-outline" : "film-outline"} size={64} color="#666" />
-      <Text className="text-grey text-lg mt-4 mb-2">No {type} found</Text>
-      <Text className="text-grey text-sm text-center px-8">
+    <View style={styles.emptyStateContainer}>
+      <Ionicons 
+        name={type === "series" ? "tv-outline" : "film-outline"} 
+        size={64} 
+        color="#666" 
+      />
+      <Text style={styles.emptyStateTitle}>No {type} found</Text>
+      <Text style={styles.emptyStateSubtitle}>
         There are no {type} available at the moment.
       </Text>
     </View>
@@ -188,27 +200,29 @@ const SeeAllMovies = () => {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-dark">
+      <View style={styles.container}>
         <StatusBar barStyle="light-content" backgroundColor="#0F0F23" />
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#12CDD9" />
-          <Text className="text-grey mt-4 text-base">Loading {type}...</Text>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors.blue_accent} />
+          <Text style={styles.loadingText}>Loading {type}...</Text>
         </View>
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-dark">
+    <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#0F0F23" />
-      <View className="flex-1 px-4 pt-8">
+      <View style={styles.contentContainer}>
         {renderHeader()}
         <Animated.View
-          style={{
-            flex: 1,
-            opacity: fadeAnim,
-            transform: [{ translateY: slideAnim }],
-          }}
+          style={[
+            styles.listContainer,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }],
+            }
+          ]}
         >
           <FlatList
             data={content}
@@ -216,9 +230,7 @@ const SeeAllMovies = () => {
             keyExtractor={(item) => item.Id}
             numColumns={2}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingBottom: 100,
-            }}
+            contentContainerStyle={styles.flatListContent}
             refreshing={refreshing}
             onRefresh={handleRefresh}
             ListEmptyComponent={renderEmptyState}
@@ -237,5 +249,115 @@ const SeeAllMovies = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.dark,
+  },
+  contentContainer: {
+    flex: 1,
+    paddingHorizontal: Spacing.lg, // px-4
+    paddingTop: Spacing.xxxl, // pt-8
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    color: Colors.grey,
+    marginTop: Spacing.lg,
+    fontSize: FontSizes.h4, // text-base
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.xxl, // mb-6
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    marginRight: Spacing.lg, // mr-4
+    padding: Spacing.sm, // p-2
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.soft, // Assuming card_dark maps to soft
+  },
+  headerTitle: {
+    color: Colors.white,
+    fontSize: FontSizes.h2, // text-xl
+    fontWeight: 'bold',
+  },
+  itemCount: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+  },
+  listContainer: {
+    flex: 1,
+  },
+  flatListContent: {
+    paddingBottom: 100,
+  },
+  movieItemContainer: {
+    marginBottom: 20,
+  },
+  movieCard: {
+    backgroundColor: Colors.soft, // Assuming card_dark maps to soft
+    borderRadius: BorderRadius.lg,
+    overflow: 'hidden',
+  },
+  movieImage: {
+    backgroundColor: Colors.black, // #1a1a1a equivalent
+  },
+  movieDetails: {
+    padding: Spacing.md, // p-3
+  },
+  movieTitle: {
+    color: Colors.white,
+    fontWeight: '600', // font-semibold
+    fontSize: FontSizes.h5, // text-sm
+    marginBottom: Spacing.xs, // mb-1
+  },
+  movieYear: {
+    color: Colors.grey,
+    fontSize: FontSizes.h7, // text-xs
+    marginBottom: Spacing.sm, // mb-2
+  },
+  movieGenres: {
+    color: Colors.blue_accent,
+    fontSize: FontSizes.h7, // text-xs
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: Spacing.sm, // mt-2
+  },
+  ratingText: {
+    color: Colors.white,
+    fontSize: FontSizes.h7, // text-xs
+    marginLeft: Spacing.xs, // ml-1
+  },
+  emptyStateContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 80, // py-20
+  },
+  emptyStateTitle: {
+    color: Colors.grey,
+    fontSize: FontSizes.h3, // text-lg
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
+  },
+  emptyStateSubtitle: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+    textAlign: 'center',
+    paddingHorizontal: Spacing.xxxl, // px-8
+  },
+});
 
 export default SeeAllMovies;

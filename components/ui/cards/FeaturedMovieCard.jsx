@@ -1,73 +1,160 @@
+// FeaturedMovieCard.jsx
+
 import { Icons } from "@/constants/icons";
+import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
 import { LinearGradient } from "expo-linear-gradient";
-import { Image, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { JELLYFIN_URL } from "../../../utils/api/useJellyfin";
 
 const FeaturedMovieCard = ({ featuredMovies }) => {
   return (
-    <View className="relative flex-row gap-[18px] items-center mt-8">
+    <View style={styles.container}>
       {/* Movie Poster with Premium Badge */}
-      <View className="relative rounded-xl overflow-hidden">
+      <View style={styles.posterContainer}>
         <Image
           source={{
             uri:
               `${JELLYFIN_URL}/Items/${featuredMovies.Id}/Images/Primary?format=jpg&quality=80` ||
               "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
           }}
-          className="w-32 h-auto rounded-xl"
+          style={styles.posterImage}
           resizeMode="cover"
-          style={{ aspectRatio: 2 / 2.8 }}
         />
 
         {/* Gradient Overlay */}
         <LinearGradient
           colors={["transparent", "rgba(0,0,0,0.2)", "rgba(0,0,0,0.7)"]}
-          className="absolute bottom-0 left-0 right-0 h-32"
+          style={styles.gradientOverlay}
         />
       </View>
 
       {/* Movie Details */}
-      <View className="flex-1 gap-2">
+      <View style={styles.detailsContainer}>
         {/* Premium Badge */}
-        <View className="bg-orange flex-row justify-center px-[4px] py-[3px] max-w-[70px] rounded-md">
-          <Text className="text-[11px] text-white">Premium</Text>
+        <View style={styles.premiumBadge}>
+          <Text style={styles.premiumText}>Premium</Text>
         </View>
-        <Text className="text-white text-xl my-1 font-bold" numberOfLines={2}>
+        <Text style={styles.movieTitle} numberOfLines={2}>
           {featuredMovies.Name || "Unknown Title"}
         </Text>
-        <View className="flex-row items-center gap-[5px]">
-          <Image source={Icons.calendar} className="w-4 h-4 text-grey" />
-          <Text className="text-grey text-sm" style={{ lineHeight: 16 }}>
+        <View style={styles.metaRow}>
+          <Image 
+            source={Icons.calendar} 
+            style={styles.metaIcon}
+            tintColor={Colors.grey}
+          />
+          <Text style={styles.metaText}>
             {featuredMovies.ProductionYear || "Unknown Year"}
           </Text>
         </View>
 
-        <View className="flex-row gap-[5px] items-center">
-          <Image source={Icons.clock} className="w-4 h-4 color-grey" />
-          <Text className=" text-grey text-sm">
+        <View style={styles.metaRow}>
+          <Image 
+            source={Icons.clock} 
+            style={styles.metaIcon}
+            tintColor={Colors.grey}
+          />
+          <Text style={styles.metaText}>
             {featuredMovies.Type || "Unknown Type"}
           </Text>
-          <Text
-            className=" text-sm px-[6px] py-[2px] text-blue_accent border-blue_accent ml-[6px]"
-            style={{ borderWidth: 1, borderRadius: 3 }}
-          >
+          <Text style={styles.ratingBadge}>
             {featuredMovies.CommunityRating || "Unknown Rating"}
           </Text>
         </View>
 
-        <View className="flex-row gap-[5px] items-center">
-          <Image source={Icons.film} className="w-4 h-4 text-yellow-500" />
-          <Text className="text-grey text-sm font-bold">
+        <View style={styles.metaRow}>
+          <Image 
+            source={Icons.film} 
+            style={styles.metaIcon}
+            tintColor={Colors.orange}
+          />
+          <Text style={styles.genreText}>
             {featuredMovies.Genres || "Unknown Genre"}
           </Text>
-          {/* <View className="w-[1px] h-[80%] bg-grey mx-1 rounded-full" /> */}
-          {/* <Text className="text-grey text-sm">
-            {featuredMovies.Type || "Unknown Type"}
-          </Text> */}
         </View>
       </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    flexDirection: 'row',
+    gap: 18, // gap-[18px]
+    alignItems: 'center',
+    marginTop: Spacing.xxxl, // mt-8
+  },
+  posterContainer: {
+    position: 'relative',
+    borderRadius: BorderRadius.xl,
+    overflow: 'hidden',
+  },
+  posterImage: {
+    width: 128, // w-32
+    height: 'auto',
+    borderRadius: BorderRadius.xl,
+    aspectRatio: 2 / 2.8,
+  },
+  gradientOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 128, // h-32
+  },
+  detailsContainer: {
+    flex: 1,
+    gap: Spacing.sm, // gap-2
+  },
+  premiumBadge: {
+    backgroundColor: Colors.orange,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    paddingHorizontal: 4, // px-[4px]
+    paddingVertical: 3, // py-[3px]
+    maxWidth: 70, // max-w-[70px]
+    borderRadius: BorderRadius.md,
+  },
+  premiumText: {
+    fontSize: 11, // text-[11px]
+    color: Colors.white,
+  },
+  movieTitle: {
+    color: Colors.white,
+    fontSize: FontSizes.h2, // text-xl
+    marginVertical: Spacing.xs, // my-1
+    fontWeight: 'bold',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5, // gap-[5px]
+  },
+  metaIcon: {
+    width: Spacing.lg, // w-4 h-4
+    height: Spacing.lg,
+  },
+  metaText: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+    lineHeight: 16,
+  },
+  ratingBadge: {
+    fontSize: FontSizes.h5, // text-sm
+    paddingHorizontal: 6, // px-[6px]
+    paddingVertical: 2, // py-[2px]
+    color: Colors.blue_accent,
+    borderColor: Colors.blue_accent,
+    marginLeft: 6, // ml-[6px]
+    borderWidth: 1,
+    borderRadius: 3,
+  },
+  genreText: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5, // text-sm
+    fontWeight: 'bold',
+  },
+});
 
 export default FeaturedMovieCard;

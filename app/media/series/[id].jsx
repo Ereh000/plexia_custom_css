@@ -334,6 +334,7 @@ const SeriesDetail = () => {
 
 const styles = StyleSheet.create({
   container: {
+    minHeight: '100%',
     flex: 1,
     backgroundColor: Colors.black,
   },
@@ -504,9 +505,12 @@ const styles = StyleSheet.create({
     color: Colors.blue_accent, // Assuming primary maps to blue_accent
   },
   episodeSection: {
-    marginBottom: 400, // mb-16 equivalent
+    // marginBottom: 400, // mb-16 equivalent
     marginTop: Spacing.xxl,
     paddingHorizontal: Spacing.lg,
+    // minHeight: '100%',
+    display: 'flex',
+    flex: 1,
   },
 });
 
