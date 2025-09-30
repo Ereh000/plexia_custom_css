@@ -2,19 +2,19 @@
 
 import { Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import MoviesList from "../../components/business/media/MoviesList";
 import FeaturedMovieCard from "../../components/ui/cards/FeaturedMovieCard";
 import SearchResultCard from "../../components/ui/cards/SearchResultCard";
 import SearchBar from "../../components/ui/navigation/SearchBar";
 import { getFeaturedMovies, searchJellyfinContent } from "../../utils/api/searchJellyfin";
-import { usePullToRefresh } from "../../utils/hooks/usePullToRefresh";
 import {
   fetchAllSeries,
   fetchCollectionItems,
   fetchCollections,
   fetchRecentSeries,
 } from "../../utils/api/useJellyfin";
+import { usePullToRefresh } from "../../utils/hooks/usePullToRefresh";
 
 export default function Search() {
   const searchInputRef = useRef(null);
@@ -163,6 +163,8 @@ export default function Search() {
                           title="You might like"
                           movies={recentSeries}
                           series={true}
+                          contentType="series"
+
                         />
                       )}
                     </>
@@ -217,7 +219,7 @@ export default function Search() {
                   )}
                 </>
               )}
-            </>  
+            </>
           )}
         </ScrollView>
       </View>
@@ -276,6 +278,6 @@ const styles = StyleSheet.create({
     color: Colors.grey,
     fontSize: FontSizes.h5, // text-sm equivalent
     marginTop: Spacing.sm, // mt-2
-    textAlign: 'center',  
+    textAlign: 'center',
   },
 });

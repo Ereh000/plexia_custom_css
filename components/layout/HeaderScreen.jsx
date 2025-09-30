@@ -1,6 +1,6 @@
 // HeaderScreen.jsx
 
-import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
+import { BorderRadius, Colors, Spacing } from "@/constants/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: Colors.white,
-    fontSize: FontSizes.h2, // text-xl equivalent
+    fontSize: 16, // text-xl equivalent
     fontWeight: 'bold',
   },
 });

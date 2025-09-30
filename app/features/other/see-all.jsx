@@ -288,12 +288,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: Colors.white,
-    fontSize: FontSizes.h2, // text-xl
+    fontSize: 16, // text-xl
     fontWeight: 'bold',
   },
   itemCount: {
     color: Colors.grey,
-    fontSize: FontSizes.h5, // text-sm
+    fontSize: 14, // text-sm
   },
   listContainer: {
     flex: 1,

@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     position: 'absolute',
-    borderRadius: BorderRadius.xl,
+    borderRadius: BorderRadius.md,
     overflow: 'hidden',
   },
   playOverlay: {
@@ -222,12 +222,13 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingHorizontal: 0, // px-0
+    paddingTop: Spacing.md,
   },
   titleText: {
     color: Colors.white,
     fontSize: FontSizes.h4,
     fontWeight: 'bold',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   seasonInfoContainer: {
     marginBottom: Spacing.lg,
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   },
   seasonImage: {
     width: '100%',
-    height: 128, // h-32 equivalent
+    height: 148, // h-32 equivalent
     borderTopLeftRadius: BorderRadius.lg,
     borderTopRightRadius: BorderRadius.lg,
   },

@@ -2,18 +2,21 @@
 
 import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useDownloads } from "@/contexts/DownloadContext";
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from "expo-router";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  Dimensions,
   Image,
   ImageBackground,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import Player from "../../../components/business/player/Player";
 import TrailerPlayer from "../../../components/business/player/TrailerPlayer";
@@ -26,6 +29,8 @@ import {
   JELLYFIN_URL,
 } from "../../../utils/api/useJellyfin";
 
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
 const SeriesDetail = () => {
   const { id } = useLocalSearchParams(); // series id
   const { downloads } = useDownloads();
@@ -35,13 +40,15 @@ const SeriesDetail = () => {
   const [loading, setLoading] = useState(true);
   const [currentEpisodeId, setCurrentEpisodeId] = useState(null);
   const [closePlayer, setClosePlayer] = useState(false);
+  const [showFullOverview, setShowFullOverview] = useState(false);
+  const [isInWatchlist, setIsInWatchlist] = useState(false);
+  const [lastWatchedProgress, setLastWatchedProgress] = useState(0);
 
   // Helper function to check if an episode is downloaded
   const isEpisodeDownloaded = (episodeId) => {
     console.log("Checking if episode is downloaded:", episodeId);
     console.log("Available downloads:", downloads);
 
-    // Look for download by jellyfinId or itemId (not the download id)
     const download = downloads.find(
       (d) => d.jellyfinId === episodeId || d.itemId === episodeId
     );
@@ -67,17 +74,34 @@ const SeriesDetail = () => {
         download.filePath
       );
 
-      // Navigate to offline player with the file path
       router.push(
         `/media/player/offline/${encodeURIComponent(download.filePath)}`
       );
     } else {
       console.log("PLAYING ONLINE - No download found, streaming from server");
-
-      // Play online as usual
       setCurrentEpisodeId(episodeId);
       setIsPlaying(true);
     }
+  };
+
+  // Toggle watchlist function
+  const toggleWatchlist = () => {
+    setIsInWatchlist(!isInWatchlist);
+    // Here you would typically call an API to add/remove from watchlist
+    Alert.alert(
+      "Watchlist",
+      isInWatchlist ? "Removed from watchlist" : "Added to watchlist"
+    );
+  };
+
+  // Share function
+  const handleShare = () => {
+    Alert.alert("Share", "Sharing functionality would be implemented here");
+  };
+
+  // Download series function
+  const handleDownload = () => {
+    Alert.alert("Download", "Download functionality would be implemented here");
   };
 
   // Fetch series data
@@ -88,6 +112,11 @@ const SeriesDetail = () => {
         const allSeries = await fetchAllSeries();
         const series = allSeries.find((s) => s.Id === id);
         setSeriesData(series);
+
+        // Simulate checking watchlist status and progress
+        // In real app, this would come from user preferences/API
+        setIsInWatchlist(Math.random() > 0.5);
+        setLastWatchedProgress(Math.random() * 100);
       } catch (error) {
         console.error("Failed to fetch series data:", error);
       } finally {
@@ -119,33 +148,25 @@ const SeriesDetail = () => {
 
   const handlePlayPress = async () => {
     try {
-      // Fetch seasons for this series
       const seasons = await fetchSeasons(id);
       if (seasons.length === 0) {
         console.warn("No seasons found for this series");
-        // Fallback to series ID if no seasons
         playEpisode(id);
         return;
       }
 
-      // Get the first season
       const firstSeason = seasons[0];
-
-      // Fetch episodes for the first season
       const episodes = await fetchEpisodes(id, firstSeason.Id);
       if (episodes.length === 0) {
         console.warn("No episodes found for the first season");
-        // Fallback to series ID if no episodes
         playEpisode(id);
         return;
       }
 
-      // Play the first episode (check if downloaded first)
       const firstEpisode = episodes[0];
       playEpisode(firstEpisode.Id);
     } catch (error) {
       console.error("Failed to fetch first episode:", error);
-      // Fallback to series ID on error
       playEpisode(id);
     }
   };
@@ -161,8 +182,7 @@ const SeriesDetail = () => {
   const handleClosePlayer = () => {
     setIsPlaying(false);
     setCurrentEpisodeId(null);
-    setClosePlayer(false); // Reset closePlayer state
-    // Ensure we return to portrait after closing player
+    setClosePlayer(false);
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.PORTRAIT_UP
     ).catch(console.warn);
@@ -170,7 +190,6 @@ const SeriesDetail = () => {
 
   const handleCloseTrailer = () => {
     setIsPlayingTrailer(false);
-    // Ensure we return to portrait after closing trailer
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.PORTRAIT_UP
     ).catch(console.warn);
@@ -207,8 +226,29 @@ const SeriesDetail = () => {
     );
   }
 
+  const formatRuntime = (ticks) => {
+    if (!ticks) return "N/A";
+    const minutes = Math.round(ticks / 600000000);
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return hours > 0 ? `${hours}h ${remainingMinutes}m` : `${minutes}m`;
+  };
+
+  const renderGenres = () => {
+    if (!seriesData?.Genres || seriesData.Genres.length === 0) return null;
+    return (
+      <View style={styles.genreContainer}>
+        {seriesData.Genres.slice(0, 3).map((genre, index) => (
+          <View key={index} style={styles.genreChip}>
+            <Text style={styles.genreText}>{genre}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Colors.blue_accent} />
@@ -216,7 +256,7 @@ const SeriesDetail = () => {
         </View>
       ) : (
         <>
-          {/* Background Image and Overlay */}
+          {/* Enhanced Hero Section with Better Gradient */}
           <View style={styles.heroSection}>
             <View style={styles.backgroundContainer}>
               <ImageBackground
@@ -228,40 +268,71 @@ const SeriesDetail = () => {
                 style={styles.backgroundImage}
                 resizeMode="cover"
               />
-              <View style={styles.backgroundOverlay} />
-            </View>
-            <View style={styles.heroContent}>
-              <Image
-                source={{
-                  uri: seriesData?.ImageTags?.Primary
-                    ? `${JELLYFIN_URL}/Items/${seriesData.Id}/Images/Primary?tag=${seriesData.ImageTags.Primary}`
-                    : "https://i.pinimg.com/736x/c3/f1/06/c3f1068e18413f10bae29d50ee10b8af.jpg",
-                }}
-                style={styles.posterImage}
+              <LinearGradient
+                colors={['rgba(0,0,0,0.3)', 'rgba(0,0,0,0.8)', Colors.black]}
+                locations={[0, 0.7, 1]}
+                style={styles.backgroundGradient}
               />
+            </View>
+
+            <View style={styles.heroContent}>
+              {/* Enhanced Poster with Continue Watching Indicator */}
+              <View style={styles.posterContainer}>
+                <Image
+                  source={{
+                    uri: seriesData?.ImageTags?.Primary
+                      ? `${JELLYFIN_URL}/Items/${seriesData.Id}/Images/Primary?tag=${seriesData.ImageTags.Primary}`
+                      : "https://i.pinimg.com/736x/c3/f1/06/c3f1068e18413f10bae29d50ee10b8af.jpg",
+                  }}
+                  style={styles.posterImage}
+                />
+                {lastWatchedProgress > 0 && (
+                  <View style={styles.progressContainer}>
+                    <View style={styles.progressBar}>
+                      <View
+                        style={[
+                          styles.progressFill,
+                          { width: `${lastWatchedProgress}%` }
+                        ]}
+                      />
+                    </View>
+                    <Text style={styles.progressText}>
+                      {Math.round(lastWatchedProgress)}% watched
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* Enhanced Metadata */}
               <View style={styles.metaContainer}>
-                <View>
-                  <View style={styles.metaRow}>
+                <View style={styles.metaRow}>
+                  <View style={styles.metaItem}>
                     <Image
                       source={Icons.calendar}
                       style={styles.metaIcon}
-                      tintColor={Colors.white}
+                      tintColor={Colors.grey}
                     />
                     <Text style={styles.metaText}>
                       {seriesData?.ProductionYear || "N/A"}
                     </Text>
+                  </View>
+
+                  <View style={styles.metaDivider} />
+
+                  <View style={styles.metaItem}>
                     <Image
                       source={Icons.clock}
                       style={styles.metaIcon}
-                      tintColor={Colors.white}
+                      tintColor={Colors.grey}
                     />
                     <Text style={styles.metaText}>
-                      {seriesData?.RunTimeTicks
-                        ? Math.round(seriesData.RunTimeTicks / 600000000) +
-                          " Minutes"
-                        : "N/A"}
+                      {formatRuntime(seriesData?.RunTimeTicks)}
                     </Text>
+                  </View>
 
+                  <View style={styles.metaDivider} />
+
+                  <View style={styles.metaItem}>
                     <Image
                       source={Icons.star}
                       style={styles.starIcon}
@@ -275,54 +346,131 @@ const SeriesDetail = () => {
                   </View>
                 </View>
 
+                {/* Enhanced Action Buttons */}
                 <View style={styles.actionButtonsContainer}>
                   <TouchableOpacity
                     style={styles.playButton}
                     onPress={handlePlayPress}
+                    activeOpacity={0.8}
                   >
                     <Image
                       source={Icons.film}
                       style={styles.playButtonIcon}
                       tintColor={Colors.white}
                     />
-                    <Text style={styles.playButtonText}>Play</Text>
+                    <Text style={styles.playButtonText}>
+                      {lastWatchedProgress > 0 ? 'Continue' : 'Play'}
+                    </Text>
                   </TouchableOpacity>
+
                   <TouchableOpacity
                     style={styles.trailerButton}
                     onPress={handleTrailerPress}
+                    activeOpacity={0.8}
                   >
                     <Image
                       source={Icons.film}
                       style={styles.trailerButtonIcon}
                       tintColor={Colors.white}
                     />
-                    <Text style={styles.trailerButtonText}>
-                      Trailer
+                    <Text style={styles.trailerButtonText}>Trailer</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Secondary Action Buttons */}
+                <View style={styles.secondaryActionsContainer}>
+                  <TouchableOpacity
+                    style={styles.secondaryButton}
+                    onPress={toggleWatchlist}
+                    activeOpacity={0.7}
+                  >
+                    <Image
+                      source={isInWatchlist ? Icons.heart : Icons.heart}
+                      style={[
+                        styles.secondaryButtonIcon,
+                        { tintColor: isInWatchlist ? Colors.red : Colors.white }
+                      ]}
+                    />
+                    <Text style={styles.secondaryButtonText}>
+                      {isInWatchlist ? 'In List' : 'My List'}
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.shareButton}>
+
+                  <TouchableOpacity
+                    style={styles.secondaryButton}
+                    onPress={handleDownload}
+                    activeOpacity={0.7}
+                  >
+                    <Image
+                      source={Icons.download}
+                      style={styles.secondaryButtonIcon}
+                      tintColor={Colors.white}
+                    />
+                    <Text style={styles.secondaryButtonText}>Download</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.secondaryButton}
+                    onPress={handleShare}
+                    activeOpacity={0.7}
+                  >
                     <Image
                       source={Icons.share41}
-                      style={styles.shareButtonIcon}
-                      tintColor={Colors.blue_accent}
+                      style={styles.secondaryButtonIcon}
+                      tintColor={Colors.white}
                     />
+                    <Text style={styles.secondaryButtonText}>Share</Text>
                   </TouchableOpacity>
                 </View>
               </View>
             </View>
           </View>
-          {/* Story Line */}
+
+          {/* Enhanced Story Section */}
           <View style={styles.storySection}>
-            <Text style={styles.seriesTitle}>
-              {seriesData?.Name}
-            </Text>
-            <Text style={styles.overviewText} numberOfLines={4}>
+            <Text style={styles.seriesTitle}>{seriesData?.Name}</Text>
+
+            {/* Genres */}
+            {renderGenres()}
+
+            {/* Enhanced Overview */}
+            <Text
+              style={styles.overviewText}
+              numberOfLines={showFullOverview ? undefined : 3}
+            >
               {seriesData?.Overview || "No overview available for this series."}
-              {seriesData?.Overview && (
-                <Text style={styles.moreText}> More</Text>
-              )}
             </Text>
+
+            {seriesData?.Overview && seriesData.Overview.length > 150 && (
+              <TouchableOpacity onPress={() => setShowFullOverview(!showFullOverview)}>
+                <Text style={styles.moreText}>
+                  {showFullOverview ? ' Show Less' : ' Read More'}
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            {/* Additional Series Info */}
+            <View style={styles.additionalInfoContainer}>
+              {seriesData?.Studios && seriesData.Studios.length > 0 && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Studio: </Text>
+                  <Text style={styles.infoValue}>{seriesData.Studios[0].Name}</Text>
+                </View>
+              )}
+
+              {seriesData?.People && seriesData.People.length > 0 && (
+                <View style={styles.infoRow}>
+                  <Text style={styles.infoLabel}>Creator: </Text>
+                  <Text style={styles.infoValue}>
+                    {seriesData.People.find(p => p.Type === 'Director')?.Name ||
+                      seriesData.People[0]?.Name || 'N/A'}
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
+
+          {/* Episodes Section */}
           <View style={styles.episodeSection}>
             <EpisodeList seriesId={id} onPlay={handleEpisodePlay} />
           </View>
@@ -334,7 +482,6 @@ const SeriesDetail = () => {
 
 const styles = StyleSheet.create({
   container: {
-    minHeight: '100%',
     flex: 1,
     backgroundColor: Colors.black,
   },
@@ -346,16 +493,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 80, // py-20 equivalent
+    paddingVertical: 80,
   },
   loadingText: {
     color: Colors.grey,
     marginTop: Spacing.lg,
+    fontSize: FontSizes.h5,
   },
   heroSection: {
     position: 'relative',
     width: '100%',
-    height: '50%', // h-[74vh] equivalent
+    height: screenHeight * 0.75, // More responsive height
   },
   backgroundContainer: {
     width: '100%',
@@ -366,18 +514,13 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
   },
-  backgroundOverlay: {
+  backgroundGradient: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.black,
-    opacity: 0.7,
   },
   heroContent: {
     position: 'absolute',
@@ -385,35 +528,76 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     top: 0,
-    marginTop: Spacing.xxxl + Spacing.lg, // mt-12
+    marginTop: Spacing.xxxl + Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  posterContainer: {
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
+  },
   posterImage: {
-    width: 220,
-    height: 'auto',
+    width: 200,
+    height: 300,
     borderRadius: BorderRadius.xl,
-    aspectRatio: 2 / 3,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.6,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  progressContainer: {
+    marginTop: Spacing.sm,
+    alignItems: 'center',
+    width: 200,
+  },
+  progressBar: {
+    width: '100%',
+    height: 3,
+    backgroundColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: Colors.blue_accent,
+  },
+  progressText: {
+    color: Colors.grey,
+    fontSize: FontSizes.caption,
+    marginTop: Spacing.xs,
   },
   metaContainer: {
     alignItems: 'center',
-    marginBottom: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.sm,
-    marginTop: Spacing.lg,
+    marginBottom: Spacing.xl,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  metaDivider: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Colors.grey,
+    marginHorizontal: Spacing.md,
   },
   metaIcon: {
     width: Spacing.lg,
     height: Spacing.lg,
-    marginRight: 5,
+    marginRight: Spacing.xs,
   },
   metaText: {
     color: Colors.grey,
     fontSize: FontSizes.h5,
-    marginRight: Spacing.lg,
+    fontWeight: '500',
   },
   starIcon: {
     width: Spacing.lg,
@@ -423,14 +607,15 @@ const styles = StyleSheet.create({
   ratingText: {
     color: Colors.orange,
     fontSize: FontSizes.h5,
-    marginRight: Spacing.lg,
+    fontWeight: '600',
   },
   actionButtonsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: Spacing.xxl,
+    marginBottom: Spacing.lg,
     paddingHorizontal: Spacing.lg,
+    gap: Spacing.md,
   },
   playButton: {
     flexDirection: 'row',
@@ -440,8 +625,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     flex: 1,
-    marginRight: Spacing.sm,
     justifyContent: 'center',
+    shadowColor: Colors.blue_accent,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
   },
   playButtonIcon: {
     width: Spacing.xl,
@@ -456,14 +645,13 @@ const styles = StyleSheet.create({
   trailerButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(146, 146, 157, 0.2)', // bg-grey/20
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(146, 146, 157, 0.3)', // border-grey/30
-    paddingHorizontal: Spacing.lg,
+    borderColor: 'rgba(255,255,255,0.3)',
+    paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     flex: 1,
-    marginRight: Spacing.sm,
     justifyContent: 'center',
   },
   trailerButtonIcon: {
@@ -474,42 +662,102 @@ const styles = StyleSheet.create({
   trailerButtonText: {
     color: Colors.white,
     fontSize: FontSizes.h5,
-    fontWeight: '500', // font-medium
+    fontWeight: '600',
   },
-  shareButton: {
-    backgroundColor: Colors.soft,
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.full,
-    marginLeft: Spacing.sm,
+  secondaryActionsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    width: '100%',
+    paddingHorizontal: Spacing.xl,
   },
-  shareButtonIcon: {
-    width: Spacing.xl,
-    height: Spacing.xl,
+  secondaryButton: {
+    alignItems: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    minWidth: 60,
+  },
+  secondaryButtonIcon: {
+    width: 24,
+    height: 24,
+    marginBottom: Spacing.xs,
+  },
+  secondaryButtonText: {
+    color: Colors.white,
+    fontSize: FontSizes.caption,
+    fontWeight: '500',
   },
   storySection: {
-    marginTop: Spacing.xxl,
+    marginTop: Spacing.xl,
     paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.lg,
   },
   seriesTitle: {
     color: Colors.white,
-    fontSize: FontSizes.h3,
+    fontSize: FontSizes.h2,
     fontWeight: 'bold',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
+    textAlign: 'center',
+  },
+  genreContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    marginBottom: Spacing.lg,
+    gap: Spacing.sm,
+  },
+  genreChip: {
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  genreText: {
+    color: Colors.white,
+    fontSize: FontSizes.caption,
+    fontWeight: '500',
   },
   overviewText: {
     color: Colors.grey,
     fontSize: FontSizes.h5,
-    lineHeight: 24, // leading-6 equivalent
+    lineHeight: 22,
+    textAlign: 'center',
   },
   moreText: {
-    color: Colors.blue_accent, // Assuming primary maps to blue_accent
+    color: Colors.blue_accent,
+    fontSize: FontSizes.h5,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginTop: Spacing.xs,
+  },
+  additionalInfoContainer: {
+    marginTop: Spacing.lg,
+    paddingTop: Spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+  },
+  infoRow: {
+    flexDirection: 'row',
+    marginBottom: Spacing.sm,
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  infoLabel: {
+    color: Colors.grey,
+    fontSize: FontSizes.h5,
+    fontWeight: '600',
+  },
+  infoValue: {
+    color: Colors.white,
+    fontSize: FontSizes.h5,
+    fontWeight: '400',
   },
   episodeSection: {
-    // marginBottom: 400, // mb-16 equivalent
-    marginTop: Spacing.xxl,
+    marginTop: Spacing.lg,
+    marginBottom: 40,
     paddingHorizontal: Spacing.lg,
-    // minHeight: '100%',
-    display: 'flex',
     flex: 1,
   },
 });

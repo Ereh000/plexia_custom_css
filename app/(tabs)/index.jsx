@@ -115,6 +115,7 @@ export default function Index() {
                     series={true}
                     contentType="series"
                   />
+
                   <MoviesList
                     title="Recently Added Series"
                     movies={recentSeries}
