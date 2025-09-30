@@ -2,12 +2,13 @@
 
 import { Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
 import MoviesList from "../../components/business/media/MoviesList";
 import FeaturedMovieCard from "../../components/ui/cards/FeaturedMovieCard";
 import SearchResultCard from "../../components/ui/cards/SearchResultCard";
 import SearchBar from "../../components/ui/navigation/SearchBar";
 import { getFeaturedMovies, searchJellyfinContent } from "../../utils/api/searchJellyfin";
+import { usePullToRefresh } from "../../utils/hooks/usePullToRefresh";
 import {
   fetchAllSeries,
   fetchCollectionItems,
@@ -68,39 +69,41 @@ export default function Search() {
     debouncedSearch(query);
   };
 
-  useEffect(() => {
-    const loadSeries = async () => {
-      try {
-        const featuredMovies = await getFeaturedMovies("sultan");
-        setFeaturedMovies(featuredMovies);
+  const loadSeries = async () => {
+    try {
+      const featuredMovies = await getFeaturedMovies("sultan");
+      setFeaturedMovies(featuredMovies);
 
-        const collections = await fetchCollections();
-        const recentSeriesData = await fetchRecentSeries();
-        setRecentSeries(recentSeriesData);
+      const collections = await fetchCollections();
+      const recentSeriesData = await fetchRecentSeries();
+      setRecentSeries(recentSeriesData);
 
-        // Find "Trending Now" collection
-        const trendingCollection = collections.find(
-          (collection) => collection.Name === "Trending Now"
+      // Find "Trending Now" collection
+      const trendingCollection = collections.find(
+        (collection) => collection.Name === "Trending Now"
+      );
+
+      if (trendingCollection) {
+        // Fetch items from "Trending Now" collection
+        const trendingItems = await fetchCollectionItems(
+          trendingCollection.Id
         );
-
-        if (trendingCollection) {
-          // Fetch items from "Trending Now" collection
-          const trendingItems = await fetchCollectionItems(
-            trendingCollection.Id
-          );
-          setTrendingSeries(trendingItems);
-        } else {
-          // Fallback to all series if "Trending Now" collection not found
-          const series = await fetchAllSeries();
-          setTrendingSeries(series.slice(0, 10)); // Limit to 10 items
-        }
-      } catch (error) {
-        console.error("Failed to fetch series:", error);
-      } finally {
-        setLoading(false);
+        setTrendingSeries(trendingItems);
+      } else {
+        // Fallback to all series if "Trending Now" collection not found
+        const series = await fetchAllSeries();
+        setTrendingSeries(series.slice(0, 10)); // Limit to 10 items
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch series:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const { refreshing, handleRefresh } = usePullToRefresh(loadSeries);
+
+  useEffect(() => {
     loadSeries();
   }, []);
 
@@ -120,6 +123,14 @@ export default function Search() {
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollViewContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[Colors.blue_accent]}
+              tintColor={Colors.blue_accent}
+            />
+          }
         >
           <SearchBar
             ref={searchInputRef}

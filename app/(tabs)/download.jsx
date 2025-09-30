@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import {
   FlatList,
   Image,
+  RefreshControl,
   StatusBar,
   StyleSheet,
   Text,
@@ -15,9 +16,11 @@ import {
 } from "react-native";
 import HeaderScreen from "../../components/layout/HeaderScreen";
 import DownloadCard from "../../components/ui/cards/DownloadCard";
+import { usePullToRefresh } from "../../utils/hooks/usePullToRefresh";
 
 const DownloadScreen = () => {
-  const { downloads, clearCompleted, DOWNLOAD_STATES } = useDownloads();
+  const { downloads, clearCompleted, DOWNLOAD_STATES, loadDownloadsFromStorage } = useDownloads();
+  const { refreshing, handleRefresh } = usePullToRefresh(loadDownloadsFromStorage);
 
   const isEmpty = downloads.length === 0;
 
@@ -58,6 +61,14 @@ const DownloadScreen = () => {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <DownloadCard item={item} />}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                tintColor={Colors.blue_accent}
+                colors={[Colors.blue_accent]}
+              />
+            }
           />
         </View>
       )}
