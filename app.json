@@ -35,6 +35,14 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
       ]
     ],
     "experiments": {
@@ -44,7 +52,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "52859660-d41e-4d5d-9838-ec17bab84cd2"
+        "projectId": "ad580166-1236-4ad7-9f0b-e9a7ea3cd18a"
       }
     }
   }
