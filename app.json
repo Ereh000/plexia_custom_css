@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "plexia_v2_dev_new",
+    "name": "Plexia",
     "slug": "plexia_v2_dev_new",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icons/logo.png",
+    "icon": "./assets/icons/logo/new-plexia-logo.png",
     "scheme": "plexiav2devnew",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -24,18 +24,6 @@
     },
     "plugins": [
       "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
-        }
-      ],
       [
         "expo-build-properties",
         {

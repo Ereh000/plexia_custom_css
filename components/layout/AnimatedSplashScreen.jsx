@@ -1,7 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
 import { Animated, Dimensions, Image, Text, View } from 'react-native';
-import { Icons } from '../../constants/icons';
+import { BorderRadius, Colors, FontSizes, Spacing } from '../../constants/theme';
+
+// Import the new Plexia logo
+const newPlexiaLogo = require('../../assets/icons/logo/new-plexia-logo.png');
 
 const { width, height } = Dimensions.get('window');
 
@@ -12,6 +15,7 @@ const AnimatedSplashScreen = ({ onAnimationFinish }) => {
   const textFadeAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
+  const rotateAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const animationSequence = Animated.sequence([
@@ -21,16 +25,21 @@ const AnimatedSplashScreen = ({ onAnimationFinish }) => {
         duration: 800,
         useNativeDriver: true,
       }),
-      // Logo scale and fade in
+      // Logo scale and fade in with rotation
       Animated.parallel([
         Animated.timing(scaleAnim, {
           toValue: 1,
-          duration: 1000,
+          duration: 1200,
           useNativeDriver: true,
         }),
         Animated.timing(logoFadeAnim, {
           toValue: 1,
-          duration: 1000,
+          duration: 1200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(rotateAnim, {
+          toValue: 1,
+          duration: 1200,
           useNativeDriver: true,
         }),
       ]),
@@ -53,12 +62,12 @@ const AnimatedSplashScreen = ({ onAnimationFinish }) => {
       Animated.sequence([
         Animated.timing(glowAnim, {
           toValue: 1,
-          duration: 2000,
+          duration: 2500,
           useNativeDriver: true,
         }),
         Animated.timing(glowAnim, {
           toValue: 0,
-          duration: 2000,
+          duration: 2500,
           useNativeDriver: true,
         }),
       ])
@@ -86,13 +95,18 @@ const AnimatedSplashScreen = ({ onAnimationFinish }) => {
 
   const glowOpacity = glowAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.3, 0.8],
+    outputRange: [0.2, 0.6],
+  });
+
+  const logoRotation = rotateAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
   });
 
   return (
     <View style={{ flex: 1, position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000 }}>
       <LinearGradient
-        colors={['#0F0F23', '#1A1A2E', '#16213E', '#0F0F23']}
+        colors={['#0F0F23', '#1A1A2E', '#2A1810', '#0F0F23']}
         locations={[0, 0.3, 0.7, 1]}
         style={{ flex: 1, justifyContent: 'center', alignItems: 'center', width: "100%", height: "100%" }}
       >
@@ -105,91 +119,96 @@ const AnimatedSplashScreen = ({ onAnimationFinish }) => {
             height: "100%",
           }}
         >
-          {/* Animated Glow Effect */}
-          <Animated.View
+          {/* Animated Glow Effect - Golden Theme */}
+          {/* <Animated.View
             style={{
               position: 'absolute',
-              width: "100%",
-              height: "100%",
-              borderRadius: 10,
-              backgroundColor: '#12CDD9',
+              width: 200,
+              height: 200,
+              borderRadius: 100,
+              backgroundColor: Colors.blue_accent,
               opacity: glowOpacity,
-              transform: [{ scale: 1.5 }],
+              transform: [{ scale: 1.8 }],
             }}
-          />
-          
-          {/* Logo Container */}
+          /> */}
+
+          {/* Logo Container - Redesigned for New Logo */}
           <Animated.View
             style={{
-              transform: [{ scale: scaleAnim }],
+              transform: [
+                { scale: scaleAnim },
+                { rotate: logoRotation }
+              ],
               opacity: logoFadeAnim,
               alignItems: 'center',
-              marginBottom: 20,
+              marginBottom: Spacing.xxxl,
             }}
           >
-            {/* Cinema Icon with Glow */}
+            {/* New Plexia Logo */}
             <View
               style={{
-                width: 120,
-                height: 120,
-                borderRadius: 20,
-                backgroundColor: '#12CDD9',
+                width: 160,
+                height: 160,
+                borderRadius: BorderRadius.xl,
+                backgroundColor: 'rgba(221, 204, 142, 0.1)',
                 justifyContent: 'center',
                 alignItems: 'center',
-                shadowColor: '#12CDD9',
+                shadowColor: Colors.blue_accent,
                 shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 0.8,
-                shadowRadius: 20,
-                elevation: 20,
+                shadowOpacity: 0.6,
+                shadowRadius: 25,
+                elevation: 25,
+                borderWidth: 2,
+                borderColor: 'rgba(221, 204, 142, 0.3)',
               }}
             >
               <Image
-                source={Icons.film}
+                source={newPlexiaLogo}
                 style={{
-                  width: 60,
-                  height: 60,
-                  tintColor: '#FFFFFF',
+                  width: 120,
+                  height: 120,
                 }}
                 resizeMode="contain"
               />
             </View>
           </Animated.View>
 
-          {/* App Name */}
+          {/* App Name - Enhanced Typography */}
           <Animated.View
             style={{
               opacity: textFadeAnim,
               alignItems: 'center',
-              marginBottom: 20,
+              marginBottom: Spacing.xxxl,
             }}
           >
             <Text
               style={{
-                fontSize: 42,
+                fontSize: 48,
                 fontWeight: 'bold',
-                color: '#FFFFFF',
-                letterSpacing: 4,
-                textShadowColor: '#12CDD9',
+                color: Colors.white,
+                letterSpacing: 6,
+                textShadowColor: Colors.blue_accent,
                 textShadowOffset: { width: 0, height: 0 },
-                textShadowRadius: 10,
+                textShadowRadius: 15,
               }}
             >
               PLEXIA
             </Text>
-            {/* <Text  
+            <Text
               style={{
-                fontSize: 16,
-                color: '#12CDD9',
-                marginTop: 8,
-                letterSpacing: 2,
+                fontSize: FontSizes.h4,
+                color: Colors.blue_accent,
+                marginTop: Spacing.sm,
+                letterSpacing: 3,
                 fontWeight: '300',
+                opacity: 0.9,
               }}
             >
               PREMIUM CINEMA EXPERIENCE
-            </Text> */}
+            </Text>
           </Animated.View>
 
-          {/* Loading Progress Bar */}
+          {/* Loading Progress Bar - Enhanced Design */}
           <Animated.View
             style={{
               opacity: textFadeAnim,
@@ -198,35 +217,38 @@ const AnimatedSplashScreen = ({ onAnimationFinish }) => {
           >
             <View
               style={{
-                width: 200,
-                height: 4,
+                width: 240,
+                height: 6,
                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                borderRadius: 2,
+                borderRadius: BorderRadius.sm,
                 overflow: 'hidden',
+                borderWidth: 1,
+                borderColor: 'rgba(221, 204, 142, 0.2)',
               }}
             >
               <Animated.View
                 style={{
                   height: '100%',
                   width: progressWidth,
-                  backgroundColor: '#12CDD9',
-                  borderRadius: 2,
-                  shadowColor: '#12CDD9',
+                  backgroundColor: Colors.blue_accent,
+                  borderRadius: BorderRadius.sm,
+                  shadowColor: Colors.blue_accent,
                   shadowOffset: { width: 0, height: 0 },
                   shadowOpacity: 0.8,
-                  shadowRadius: 4,
+                  shadowRadius: 6,
                 }}
               />
             </View>
             <Text
               style={{
-                color: 'rgba(255, 255, 255, 0.6)',
-                fontSize: 12,
-                marginTop: 12,
-                letterSpacing: 1,
+                color: 'rgba(255, 255, 255, 0.7)',
+                fontSize: FontSizes.h5,
+                marginTop: Spacing.lg,
+                letterSpacing: 1.5,
+                fontWeight: '300',
               }}
             >
-              Loading your cinema experience...
+              Loading your premium experience...
             </Text>
           </Animated.View>
         </Animated.View>
