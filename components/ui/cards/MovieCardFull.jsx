@@ -55,7 +55,7 @@ const MovieCardFull = ({ title, date, genre, imageUrl, movie }) => {
                 uri:
                   imageUrl ||
                   (seasons.length > 0 && seasons[0].ImageTags?.Primary
-                    ? `${JELLYFIN_URL}/Items/${seasons[0].Id}/Images/Primary`
+                    ? `${JELLYFIN_URL}/Items/${movie.Id}/Images/Thumb?maxHeight=400&quality=90`
                     : "https://i.pinimg.com/736x/65/5e/e0/655ee0b8e348b99696ef44605bbaddce.jpg"),
               }} // Placeholder image
               style={styles.backgroundImage}
@@ -96,7 +96,8 @@ const MovieCardFull = ({ title, date, genre, imageUrl, movie }) => {
         {seasons.length > 0 && (
           <View style={styles.seasonInfoContainer}>
             <Text style={styles.seasonCountText}>
-              {seasons.length} Season{seasons.length > 1 ? "s" : ""} Available
+              {/* {seasons.length}  */}
+              Season{seasons.length > 1 ? "s" : ""} Available
             </Text>
 
             {/* Seasons Carousel */}
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     position: 'absolute',
-    borderRadius: BorderRadius.xl,
+    borderRadius: BorderRadius.md,
     overflow: 'hidden',
   },
   playOverlay: {
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)', // bg-black/30
+    // backgroundColor: 'rgba(0, 0, 0, 0.3)', // bg-black/30
   },
   playIcon: {
     width: Spacing.xxxl + Spacing.lg, // w-12 h-12 (48px)
@@ -201,10 +202,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: Spacing.sm,
     right: Spacing.sm,
-    backgroundColor: Colors.blue_accent,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)', // bg-black/50
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   loadingBadge: {
     position: 'absolute',
@@ -227,13 +230,14 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: FontSizes.h4,
     fontWeight: 'bold',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
+    marginTop: Spacing.sm,
   },
   seasonInfoContainer: {
     marginBottom: Spacing.lg,
   },
   seasonCountText: {
-    color: Colors.blue_accent,
+    color: Colors.grey,
     fontSize: FontSizes.h6,
     fontWeight: '600', // font-semibold
     marginBottom: Spacing.md,
@@ -256,7 +260,8 @@ const styles = StyleSheet.create({
   },
   seasonImage: {
     width: '100%',
-    height: 128, // h-32 equivalent
+    height: 'auto', // h-32 equivalent
+    aspectRatio: 2 / 3,
     borderTopLeftRadius: BorderRadius.lg,
     borderTopRightRadius: BorderRadius.lg,
   },
@@ -264,14 +269,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Spacing.sm,
     right: Spacing.sm,
-    backgroundColor: Colors.blue_accent,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // bg-black/50
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: BorderRadius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   episodeCountBadge: {
     position: 'absolute',
-    bottom: Spacing.sm,
+    top: Spacing.sm,
     left: Spacing.sm,
     backgroundColor: 'rgba(0, 0, 0, 0.7)', // bg-black/70
     paddingHorizontal: Spacing.sm,
@@ -284,12 +291,17 @@ const styles = StyleSheet.create({
   },
   seasonCardContent: {
     padding: Spacing.sm,
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)', // bg-black/70
   },
   seasonNameText: {
     color: Colors.white,
-    fontSize: FontSizes.h7, // text-xs
+    fontSize: FontSizes.h6, // text-xs
     fontWeight: '600', // font-semibold
-    marginBottom: Spacing.xs,
+    marginBottom: 2,
   },
   seasonYearText: {
     color: Colors.grey,

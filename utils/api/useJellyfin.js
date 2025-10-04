@@ -1,7 +1,8 @@
 // utils/useJellyfin.js
 
 // export const JELLYFIN_URL = process.env.EXPO_PUBLIC_JELLYFIN_SERVER;
-export const JELLYFIN_URL = "http://192.168.226.202:8096";
+// export const JELLYFIN_URL = "http://192.168.226.202:8096"; // used in 1st build
+export const JELLYFIN_URL = "http://192.168.208.202:8096";
 // export const API_KEY = process.env.EXPO_PUBLIC_JELLYFIN_API_KEY;
 export const API_KEY = "4a8f78d0e0eb4b7f8957732ee343a3b0";
 // export const USER_ID = process.env.EXPO_PUBLIC_JELLYFIN_USER_ID;

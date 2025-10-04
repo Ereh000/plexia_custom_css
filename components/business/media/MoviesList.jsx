@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     // Root container - no specific styles needed
   },
   contentWrapper: {
-    marginTop: Spacing.xxxl, // mt-8 equivalent (32px)
+    marginTop: Spacing.lg, // mt-8 equivalent (32px)
   },
   headerContainer: {
     flexDirection: 'row',

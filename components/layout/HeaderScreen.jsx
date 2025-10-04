@@ -15,7 +15,7 @@ const HeaderScreen = ({ title }) => {
           style={styles.backButton}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={24} color={Colors.white} />
+          <Ionicons name="arrow-back" size={20} color={Colors.white} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
           {decodeURIComponent(title)}
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: Colors.white,
-    fontSize: FontSizes.h2, // text-xl equivalent
+    fontSize: FontSizes.h3, // text-xl equivalent
     fontWeight: 'bold',
   },
 });

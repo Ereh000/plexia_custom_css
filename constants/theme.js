@@ -4,7 +4,8 @@
 export const Colors = {
   dark: "#1F1D2B",
   soft: "#252836",
-  blue_accent: "#12CDD9",
+  // blue_accent: "#12CDD9",
+  blue_accent: "rgb(221, 204, 142)",
   green: "#22B07D",
   orange: "#FF8700",
   red: "#FB4141",

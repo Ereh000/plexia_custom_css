@@ -4,9 +4,10 @@ import { BorderRadius, Colors, FontSizes, Spacing } from "@/constants/theme";
 import { useDownloads } from "@/contexts/DownloadContext";
 import { router, useLocalSearchParams } from "expo-router";
 import * as ScreenOrientation from "expo-screen-orientation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Dimensions,
   Image,
   ImageBackground,
   ScrollView,
@@ -26,6 +27,8 @@ import {
   JELLYFIN_URL,
 } from "../../../utils/api/useJellyfin";
 
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
 const SeriesDetail = () => {
   const { id } = useLocalSearchParams(); // series id
   const { downloads } = useDownloads();
@@ -36,8 +39,18 @@ const SeriesDetail = () => {
   const [currentEpisodeId, setCurrentEpisodeId] = useState(null);
   const [closePlayer, setClosePlayer] = useState(false);
 
+  // Responsive spacing calculations
+  const responsiveSpacing = useMemo(() => ({
+    heroHeight: screenHeight * 0.80,
+    posterWidth: screenWidth * 0.55,
+    maxPosterWidth: 240,
+    minPosterWidth: 180,
+    horizontalPadding: screenWidth > 400 ? Spacing.xl : Spacing.lg,
+    buttonSpacing: screenWidth > 400 ? Spacing.md : Spacing.sm,
+  }), [screenWidth, screenHeight]);
+
   // Helper function to check if an episode is downloaded
-  const isEpisodeDownloaded = (episodeId) => {
+  const isEpisodeDownloaded = useCallback((episodeId) => {
     console.log("Checking if episode is downloaded:", episodeId);
     console.log("Available downloads:", downloads);
 
@@ -52,10 +65,10 @@ const SeriesDetail = () => {
     console.log("Is episode downloaded?", isDownloaded);
 
     return isDownloaded;
-  };
+  }, [downloads]);
 
   // Helper function to play episode (either offline or online)
-  const playEpisode = (episodeId) => {
+  const playEpisode = useCallback((episodeId) => {
     console.log("Playing episode:", episodeId);
 
     if (isEpisodeDownloaded(episodeId)) {
@@ -78,27 +91,27 @@ const SeriesDetail = () => {
       setCurrentEpisodeId(episodeId);
       setIsPlaying(true);
     }
-  };
+  }, [isEpisodeDownloaded, downloads, router]);
 
   // Fetch series data
-  useEffect(() => {
-    const loadSeriesData = async () => {
-      try {
-        setLoading(true);
-        const allSeries = await fetchAllSeries();
-        const series = allSeries.find((s) => s.Id === id);
-        setSeriesData(series);
-      } catch (error) {
-        console.error("Failed to fetch series data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadSeriesData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const allSeries = await fetchAllSeries();
+      const series = allSeries.find((s) => s.Id === id);
+      setSeriesData(series);
+    } catch (error) {
+      console.error("Failed to fetch series data:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
+  useEffect(() => {
     if (id) {
       loadSeriesData();
     }
-  }, [id]);
+  }, [id, loadSeriesData]);
 
   // Ensure this screen is always portrait when not playing video
   useEffect(() => {
@@ -117,7 +130,7 @@ const SeriesDetail = () => {
     }
   }, [isPlaying, isPlayingTrailer]);
 
-  const handlePlayPress = async () => {
+  const handlePlayPress = useCallback(async () => {
     try {
       // Fetch seasons for this series
       const seasons = await fetchSeasons(id);
@@ -148,17 +161,17 @@ const SeriesDetail = () => {
       // Fallback to series ID on error
       playEpisode(id);
     }
-  };
+  }, [id, playEpisode]);
 
-  const handleTrailerPress = () => {
+  const handleTrailerPress = useCallback(() => {
     setIsPlayingTrailer(true);
-  };
+  }, []);
 
-  const handleEpisodePlay = (episodeId) => {
+  const handleEpisodePlay = useCallback((episodeId) => {
     playEpisode(episodeId);
-  };
+  }, [playEpisode]);
 
-  const handleClosePlayer = () => {
+  const handleClosePlayer = useCallback(() => {
     setIsPlaying(false);
     setCurrentEpisodeId(null);
     setClosePlayer(false); // Reset closePlayer state
@@ -166,22 +179,164 @@ const SeriesDetail = () => {
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.PORTRAIT_UP
     ).catch(console.warn);
-  };
+  }, []);
 
-  const handleCloseTrailer = () => {
+  const handleCloseTrailer = useCallback(() => {
     setIsPlayingTrailer(false);
     // Ensure we return to portrait after closing trailer
     ScreenOrientation.lockAsync(
       ScreenOrientation.OrientationLock.PORTRAIT_UP
     ).catch(console.warn);
-  };
+  }, []);
 
   // Handle closePlayer state change
   useEffect(() => {
     if (closePlayer) {
       handleClosePlayer();
     }
-  }, [closePlayer]);
+  }, [closePlayer, handleClosePlayer]);
+
+  // Render loading state
+  const renderLoadingState = useCallback(() => (
+    <View style={styles.loadingContainer} accessibilityRole="progressbar" accessibilityLabel="Loading series details">
+      <ActivityIndicator size="large" color={Colors.blue_accent} />
+      <Text style={styles.loadingText}>Loading...</Text>
+    </View>
+  ), []);
+
+  // Render hero section with optimized layout
+  const renderHeroSection = useCallback(() => {
+    const posterWidth = Math.min(
+      Math.max(responsiveSpacing.posterWidth, responsiveSpacing.minPosterWidth),
+      responsiveSpacing.maxPosterWidth
+    );
+
+    return (
+      <View style={[styles.heroSection, { height: responsiveSpacing.heroHeight }]}>
+        <View style={styles.backgroundContainer}>
+          <ImageBackground
+            source={{
+              uri: seriesData?.BackdropImageTags?.[0]
+                ? `${JELLYFIN_URL}/Items/${seriesData.Id}/Images/Backdrop/0?tag=${seriesData.BackdropImageTags[0]}`
+                : "https://i.pinimg.com/736x/43/4c/4a/434c4a4819c0c21d3c3895530e90d19a.jpg",
+            }}
+            style={styles.backgroundImage}
+            resizeMode="cover"
+          />
+          <View style={styles.backgroundOverlay} />
+        </View>
+        <View style={styles.heroContent}>
+          <Image
+            source={{
+              uri: seriesData?.ImageTags?.Primary
+                ? `${JELLYFIN_URL}/Items/${seriesData.Id}/Images/Primary?tag=${seriesData.ImageTags.Primary}`
+                : "https://i.pinimg.com/736x/c3/f1/06/c3f1068e18413f10bae29d50ee10b8af.jpg",
+            }}
+            style={[styles.posterImage, { width: posterWidth }]}
+          />
+          <View style={styles.metaContainer}>
+            <View style={styles.metaRow}>
+              <View style={styles.metaItem}>
+                <Image
+                  source={Icons.calendar}
+                  style={styles.metaIcon}
+                  tintColor={Colors.white}
+                />
+                <Text style={styles.metaText}>
+                  {seriesData?.ProductionYear || "N/A"}
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Image
+                  source={Icons.clock}
+                  style={styles.metaIcon}
+                  tintColor={Colors.white}  
+                />
+                <Text style={styles.metaText}>
+                  {seriesData?.RunTimeTicks
+                    ? Math.round(seriesData.RunTimeTicks / 600000000) + " Min"
+                    : "N/A"}
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Image
+                  source={Icons.star}
+                  style={styles.starIcon}
+                  tintColor={Colors.orange}
+                />
+                <Text style={styles.ratingText}>
+                  {seriesData?.CommunityRating
+                    ? seriesData.CommunityRating.toFixed(1)
+                    : "N/A"}
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.actionButtonsContainer]}>
+              <TouchableOpacity
+                style={[styles.playButton, { marginRight: responsiveSpacing.buttonSpacing }]}
+                onPress={handlePlayPress}
+                accessibilityRole="button"
+                accessibilityLabel="Play series"
+              >
+                <Image
+                  source={Icons.film}
+                  style={styles.playButtonIcon}
+                  tintColor={Colors.white}
+                />
+                <Text style={styles.playButtonText}>Play</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.trailerButton, { marginRight: responsiveSpacing.buttonSpacing }]}
+                onPress={handleTrailerPress}
+                accessibilityRole="button"
+                accessibilityLabel="Play trailer"
+              >
+                <Image
+                  source={Icons.film}
+                  style={styles.trailerButtonIcon}
+                  tintColor={Colors.white}
+                />
+                <Text style={styles.trailerButtonText}>Trailer</Text>
+              </TouchableOpacity>
+              <TouchableOpacity 
+                style={styles.shareButton}
+                accessibilityRole="button"
+                accessibilityLabel="Share series"
+              >
+                <Image
+                  source={Icons.share41}
+                  style={styles.shareButtonIcon}
+                  tintColor={Colors.blue_accent}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }, [seriesData, responsiveSpacing, handlePlayPress, handleTrailerPress]);
+
+  // Render story section
+  const renderStorySection = useCallback(() => (
+    <View style={[styles.storySection, { paddingHorizontal: responsiveSpacing.horizontalPadding }]}>
+      <Text style={styles.seriesTitle} accessibilityRole="header">
+        {seriesData?.Name}
+      </Text>
+      <Text style={styles.overviewText} numberOfLines={4}>
+        {seriesData?.Overview || "No overview available for this series."}
+        {seriesData?.Overview && (
+          <Text style={styles.moreText}> More</Text>
+        )}
+      </Text>
+    </View>
+  ), [seriesData, responsiveSpacing]);
+
+  // Render episode section
+  const renderEpisodeSection = useCallback(() => (
+    <View style={[styles.episodeSection, { paddingHorizontal: responsiveSpacing.horizontalPadding }]}>
+      <EpisodeList seriesId={id} onPlay={handleEpisodePlay} />
+    </View>
+  ), [id, handleEpisodePlay, responsiveSpacing]);
 
   if (isPlaying && !closePlayer) {
     return (
@@ -208,124 +363,20 @@ const SeriesDetail = () => {
   }
 
   return (
-    <ScrollView style={styles.container}>
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.blue_accent} />
-          <Text style={styles.loadingText}>Loading...</Text>
-        </View>
-      ) : (
+    <ScrollView 
+      style={styles.container}
+      showsVerticalScrollIndicator={false}
+      removeClippedSubviews={true}
+      maxToRenderPerBatch={10}
+      windowSize={10}
+      initialNumToRender={5}
+      contentContainerStyle={styles.scrollContent}
+    >
+      {loading ? renderLoadingState() : (
         <>
-          {/* Background Image and Overlay */}
-          <View style={styles.heroSection}>
-            <View style={styles.backgroundContainer}>
-              <ImageBackground
-                source={{
-                  uri: seriesData?.BackdropImageTags?.[0]
-                    ? `${JELLYFIN_URL}/Items/${seriesData.Id}/Images/Backdrop/0?tag=${seriesData.BackdropImageTags[0]}`
-                    : "https://i.pinimg.com/736x/43/4c/4a/434c4a4819c0c21d3c3895530e90d19a.jpg",
-                }}
-                style={styles.backgroundImage}
-                resizeMode="cover"
-              />
-              <View style={styles.backgroundOverlay} />
-            </View>
-            <View style={styles.heroContent}>
-              <Image
-                source={{
-                  uri: seriesData?.ImageTags?.Primary
-                    ? `${JELLYFIN_URL}/Items/${seriesData.Id}/Images/Primary?tag=${seriesData.ImageTags.Primary}`
-                    : "https://i.pinimg.com/736x/c3/f1/06/c3f1068e18413f10bae29d50ee10b8af.jpg",
-                }}
-                style={styles.posterImage}
-              />
-              <View style={styles.metaContainer}>
-                <View>
-                  <View style={styles.metaRow}>
-                    <Image
-                      source={Icons.calendar}
-                      style={styles.metaIcon}
-                      tintColor={Colors.white}
-                    />
-                    <Text style={styles.metaText}>
-                      {seriesData?.ProductionYear || "N/A"}
-                    </Text>
-                    <Image
-                      source={Icons.clock}
-                      style={styles.metaIcon}
-                      tintColor={Colors.white}
-                    />
-                    <Text style={styles.metaText}>
-                      {seriesData?.RunTimeTicks
-                        ? Math.round(seriesData.RunTimeTicks / 600000000) +
-                          " Minutes"
-                        : "N/A"}
-                    </Text>
-
-                    <Image
-                      source={Icons.star}
-                      style={styles.starIcon}
-                      tintColor={Colors.orange}
-                    />
-                    <Text style={styles.ratingText}>
-                      {seriesData?.CommunityRating
-                        ? seriesData.CommunityRating.toFixed(1)
-                        : "N/A"}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.actionButtonsContainer}>
-                  <TouchableOpacity
-                    style={styles.playButton}
-                    onPress={handlePlayPress}
-                  >
-                    <Image
-                      source={Icons.film}
-                      style={styles.playButtonIcon}
-                      tintColor={Colors.white}
-                    />
-                    <Text style={styles.playButtonText}>Play</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.trailerButton}
-                    onPress={handleTrailerPress}
-                  >
-                    <Image
-                      source={Icons.film}
-                      style={styles.trailerButtonIcon}
-                      tintColor={Colors.white}
-                    />
-                    <Text style={styles.trailerButtonText}>
-                      Trailer
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.shareButton}>
-                    <Image
-                      source={Icons.share41}
-                      style={styles.shareButtonIcon}
-                      tintColor={Colors.blue_accent}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </View>
-          {/* Story Line */}
-          <View style={styles.storySection}>
-            <Text style={styles.seriesTitle}>
-              {seriesData?.Name}
-            </Text>
-            <Text style={styles.overviewText} numberOfLines={4}>
-              {seriesData?.Overview || "No overview available for this series."}
-              {seriesData?.Overview && (
-                <Text style={styles.moreText}> More</Text>
-              )}
-            </Text>
-          </View>
-          <View style={styles.episodeSection}>
-            <EpisodeList seriesId={id} onPlay={handleEpisodePlay} />
-          </View>
+          {renderHeroSection()}
+          {renderStorySection()}
+          {renderEpisodeSection()}
         </>
       )}
     </ScrollView>
@@ -334,9 +385,12 @@ const SeriesDetail = () => {
 
 const styles = StyleSheet.create({
   container: {
-    minHeight: '100%',
     flex: 1,
     backgroundColor: Colors.black,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: Spacing.xxxl,
   },
   playerContainer: {
     flex: 1,
@@ -346,29 +400,32 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 80, // py-20 equivalent
+    paddingVertical: Spacing.xxxl * 2,
+    minHeight: screenHeight * 0.8,
   },
   loadingText: {
     color: Colors.grey,
+    fontSize: FontSizes.h5,
     marginTop: Spacing.lg,
   },
   heroSection: {
     position: 'relative',
     width: '100%',
-    height: '50%', // h-[74vh] equivalent
+    height: "50%",
   },
   backgroundContainer: {
-    width: '100%',
-    height: '100%',
-    position: 'relative',
-  },
-  backgroundImage: {
     width: '100%',
     height: '100%',
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
+    bottom: 0,
+  },
+  backgroundImage: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
   },
   backgroundOverlay: {
     position: 'absolute',
@@ -377,43 +434,55 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: Colors.black,
-    opacity: 0.7,
+    opacity: 0.65,
   },
   heroContent: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    top: 0,
-    marginTop: Spacing.xxxl + Spacing.lg, // mt-12
-    alignItems: 'center',
+    flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: Spacing.xxxl,
+    paddingBottom: Spacing.xxl,
+    paddingHorizontal: Spacing.lg,
   },
   posterImage: {
-    width: 220,
     height: 'auto',
     borderRadius: BorderRadius.xl,
     aspectRatio: 2 / 3,
+    shadowColor: Colors.black,
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.44,
+    shadowRadius: 10.32,
+    elevation: 16,
   },
   metaContainer: {
     alignItems: 'center',
-    marginBottom: Spacing.sm,
+    marginTop: Spacing.xl,
+    width: '100%',
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.sm,
-    marginTop: Spacing.lg,
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    marginBottom: Spacing.lg,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: Spacing.sm,
+    marginVertical: Spacing.xs,
   },
   metaIcon: {
     width: Spacing.lg,
     height: Spacing.lg,
-    marginRight: 5,
+    marginRight: Spacing.xs,
   },
   metaText: {
     color: Colors.grey,
-    fontSize: FontSizes.h5,
-    marginRight: Spacing.lg,
+    fontSize: FontSizes.h6,
   },
   starIcon: {
     width: Spacing.lg,
@@ -422,49 +491,58 @@ const styles = StyleSheet.create({
   },
   ratingText: {
     color: Colors.orange,
-    fontSize: FontSizes.h5,
-    marginRight: Spacing.lg,
+    fontSize: FontSizes.h6,
+    fontWeight: '600',
   },
   actionButtonsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
     alignItems: 'center',
-    marginTop: Spacing.xxl,
-    paddingHorizontal: Spacing.lg,
+    justifyContent: 'center',
+    width: '100%',
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.sm,
   },
   playButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.blue_accent,
-    paddingHorizontal: Spacing.xxl,
+    paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     flex: 1,
-    marginRight: Spacing.sm,
     justifyContent: 'center',
+    minHeight: 48,
+    shadowColor: Colors.blue_accent,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   playButtonIcon: {
-    width: Spacing.xl,
-    height: Spacing.xl,
+    width: Spacing.lg,
+    height: Spacing.lg,
     marginRight: Spacing.sm,
   },
   playButtonText: {
     color: Colors.white,
-    fontSize: FontSizes.h4,
+    fontSize: FontSizes.h5,
     fontWeight: 'bold',
   },
   trailerButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(146, 146, 157, 0.2)', // bg-grey/20
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(146, 146, 157, 0.3)', // border-grey/30
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.full,
     flex: 1,
-    marginRight: Spacing.sm,
     justifyContent: 'center',
+    minHeight: 48,
   },
   trailerButtonIcon: {
     width: Spacing.lg,
@@ -473,44 +551,47 @@ const styles = StyleSheet.create({
   },
   trailerButtonText: {
     color: Colors.white,
-    fontSize: FontSizes.h5,
-    fontWeight: '500', // font-medium
+    fontSize: FontSizes.h6,
+    fontWeight: '500',
   },
   shareButton: {
     backgroundColor: Colors.soft,
-    padding: Spacing.lg,
+    padding: Spacing.md,
     borderRadius: BorderRadius.full,
-    marginLeft: Spacing.sm,
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   shareButtonIcon: {
-    width: Spacing.xl,
-    height: Spacing.xl,
+    width: Spacing.lg,
+    height: Spacing.lg,
   },
   storySection: {
     marginTop: Spacing.xxl,
-    paddingHorizontal: Spacing.lg,
+    marginBottom: Spacing.xl,
   },
   seriesTitle: {
     color: Colors.white,
-    fontSize: FontSizes.h3,
+    fontSize: FontSizes.h2,
     fontWeight: 'bold',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
+    textAlign: 'center',
+    lineHeight: FontSizes.h2 * 1.2,
   },
   overviewText: {
     color: Colors.grey,
-    fontSize: FontSizes.h5,
-    lineHeight: 24, // leading-6 equivalent
+    fontSize: FontSizes.h6,
+    lineHeight: FontSizes.h6 * 1.5,
+    textAlign: 'center',
   },
   moreText: {
-    color: Colors.blue_accent, // Assuming primary maps to blue_accent
+    color: Colors.blue_accent,
+    fontWeight: '600',
   },
   episodeSection: {
-    // marginBottom: 400, // mb-16 equivalent
-    marginTop: Spacing.xxl,
-    paddingHorizontal: Spacing.lg,
-    // minHeight: '100%',
-    display: 'flex',
     flex: 1,
+    marginTop: Spacing.lg,
   },
 });
 

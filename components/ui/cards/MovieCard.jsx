@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.black,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
-    borderRadius: BorderRadius.full,
+    borderRadius: 20,
   },
   typeText: {
     color: Colors.grey,

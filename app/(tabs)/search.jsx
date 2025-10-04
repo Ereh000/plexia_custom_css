@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     minHeight: '100%',
     paddingTop: 40, // pt-10 equivalent
-    paddingBottom: 128, // pb-32 equivalent
+    paddingBottom: 70, // pb-32 equivalent
     paddingHorizontal: Spacing.lg, // px-4
     backgroundColor: Colors.dark,
     height: '100%',

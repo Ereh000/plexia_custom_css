@@ -107,16 +107,16 @@ export default function Index() {
                   />
                   <MoviesList
                     title="Recently Added Series"
-                    movies={recentSeries}
+                    movies={jellyfinSeries}
                     series={true}
                     contentType="series"
                   />
                   <View style={styles.movieCardContainer}>
-                    <MovieCardFull movie={jellyfinSeries[0]} />
+                    <MovieCardFull movie={jellyfinSeries[2]} />
                   </View>
                   <MoviesList
-                    title="New Release"
-                    movies={newRelease}
+                    title="Top Rated"
+                    movies={recentSeries}
                     series={true}
                     contentType="series"
                   />
@@ -124,8 +124,8 @@ export default function Index() {
                     <MovieCardFull movie={jellyfinSeries[1]} />
                   </View>
                   <MoviesList
-                    title="Top Rated"
-                    movies={jellyfinSeries}
+                    title="New Release"
+                    movies={newRelease}
                     series={true}
                     contentType="series"
                   />
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-start',
     minHeight: '100%',
-    backgroundColor: '#0F0F23', // bg-dark equivalent
+    backgroundColor: '#171a21', // bg-dark equivalent
   },
   scrollView: {
     flex: 1,
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   contentContainer: {
     width: '100%',
     paddingBottom: 80, // pb-20 equivalent (20 * 4 = 80)
-    marginTop: 8, // mt-2 equivalent (2 * 4 = 8)
+    // marginTop: 8, // mt-2 equivalent (2 * 4 = 8)
     paddingHorizontal: 16, // px-4 equivalent (4 * 4 = 16)
   },
   mostPopular: {

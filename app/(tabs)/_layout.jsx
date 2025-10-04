@@ -7,11 +7,11 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: "#00D4FF",
+        tabBarActiveTintColor: "#f9a829",
         tabBarInactiveTintColor: "#8E8E93",
         tabBarShowLabel: false, // Hide default labels since we're custom rendering
         tabBarStyle: {
-          backgroundColor: "#1A1A2E",
+          backgroundColor: "#171a21",
           borderTopWidth: 0,
           height: 60,
           paddingBottom: 10,
@@ -65,7 +65,7 @@ export default function TabLayout() {
                 style={{
                   width: 22,
                   height: 22,
-                  tintColor: "#12CDD9",
+                  tintColor: "#f9a829",
                 }}
                 resizeMode="contain"
               />

@@ -281,14 +281,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backButton: {
-    marginRight: Spacing.lg, // mr-4
+    marginRight: Spacing.md, // mr-4
     padding: Spacing.sm, // p-2
     borderRadius: BorderRadius.full,
     backgroundColor: Colors.soft, // Assuming card_dark maps to soft
   },
   headerTitle: {
     color: Colors.white,
-    fontSize: FontSizes.h2, // text-xl
+    fontSize: FontSizes.h3, // text-xl
     fontWeight: 'bold',
   },
   itemCount: {

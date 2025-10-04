@@ -34,7 +34,7 @@ const SearchBar = forwardRef(({ }, ref) => {
         source={Icons.options}
         style={styles.optionsIcon}
         resizeMode="contain"
-        tintColor="#12CDD9"
+        tintColor="rgb(221, 204, 142)"
       />
     </TouchableOpacity>
   );
